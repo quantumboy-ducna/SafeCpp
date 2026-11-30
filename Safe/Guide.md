@@ -273,7 +273,7 @@ The library is implemented to be thread-safe if enabling multi-threaded mode.
 
 ### Legal & Licensing Information
 
-Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com)
+Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com)
 
 `SafeCpp` is dual-licensed to accommodate both open-source development and proprietary commercial use:
 

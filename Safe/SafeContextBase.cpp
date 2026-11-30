@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -40,9 +40,9 @@ using namespace std;
 namespace Safe
 {
 	/// <summary>
-	///		C++ class: `SafeMemoryManager`.
+	///		C++ class: `MemoryManager`.
 	/// </summary>
-	class SafeContextBase::SafeMemoryManager final
+	class SafeContextBase::MemoryManager final
 	{
 	private:
 		static atomic<bool> Classification;
@@ -111,28 +111,28 @@ namespace Safe
 		};
 
 		static atomic<bool> Multithreading;
-		static SafeMemoryManager& StaticMemoryManagerReference;
+		static MemoryManager& StaticMemoryManagerReference;
 
 
 		/// <summary>
-		///		Constructor of `SafeMemoryManager`.
+		///		Constructor of `MemoryManager`.
 		/// </summary>
-		explicit SafeMemoryManager() noexcept;
+		explicit MemoryManager() noexcept;
 
 		/// <summary>
-		///		Copy constructor of `SafeMemoryManager`.
+		///		Copy constructor of `MemoryManager`.
 		/// </summary>
-		inline SafeMemoryManager(const SafeMemoryManager&) = delete;
+		inline MemoryManager(const MemoryManager&) = delete;
 
 		/// <summary>
-		///		Move constructor of `SafeMemoryManager`.
+		///		Move constructor of `MemoryManager`.
 		/// </summary>
-		inline SafeMemoryManager(SafeMemoryManager&&) noexcept = delete;
+		inline MemoryManager(MemoryManager&&) noexcept = delete;
 
 		/// <summary>
-		///		Destructor of `SafeMemoryManager`.
+		///		Destructor of `MemoryManager`.
 		/// </summary>
-		~SafeMemoryManager() noexcept;
+		~MemoryManager() noexcept;
 
 		/// <summary>
 		///		static
@@ -196,8 +196,8 @@ namespace Safe
 		///		static
 		///		noexcept
 		/// </summary>
-		/// <returns>SafeContextBase::SafeMemoryManager&amp;</returns>
-		static SafeContextBase::SafeMemoryManager& initializeStaticMemoryManager() noexcept;
+		/// <returns>SafeContextBase::MemoryManager&amp;</returns>
+		static SafeContextBase::MemoryManager& initializeStaticMemoryManager() noexcept;
 
 		/// <summary>
 		///		dynamic
@@ -208,11 +208,11 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		noexcept
 		/// </summary>
 		/// <param name="instancePointer"></param>
 		/// <returns>void</returns>
-		void displaceInstance(SafeContextBase* const instancePointer) noexcept;
+		/// <exception cref="SafeContextException"/>
+		void displaceInstance(SafeContextBase* const instancePointer);
 
 		/// <summary>
 		///		dynamic
@@ -246,7 +246,7 @@ namespace Safe
 	};
 
 
-	SafeContextBase::SafeMemoryManager::ScopedClassification::ScopedClassification(const bool& state) : locker(ClassificationGuard,std::defer_lock),previousState(false)
+	SafeContextBase::MemoryManager::ScopedClassification::ScopedClassification(const bool& state) : locker(ClassificationGuard,std::defer_lock),previousState(false)
 	{
 		if (Multithreading.load() == true)
 		{
@@ -255,89 +255,79 @@ namespace Safe
 
 		this->previousState = Classification.exchange(state);
 	};
-	SafeContextBase::SafeMemoryManager::ScopedClassification::~ScopedClassification() noexcept
+	SafeContextBase::MemoryManager::ScopedClassification::~ScopedClassification() noexcept
 	{
 		Classification.store(previousState);
 	};
 
-	SafeContextBase::SafeMemoryManager::SafeMemoryManager() noexcept : memoryTrackerSynchronizationGuard(),memoryRecyclerSynchronizationGuard()
+	SafeContextBase::MemoryManager::MemoryManager() noexcept : memoryTrackerSynchronizationGuard(),memoryRecyclerSynchronizationGuard()
 	{
 		this->trackedInstancePointerQueue = deque<SafeContextBase*>();
 		this->recycledInstancePointers = vector<SafeContextBase*>();
 	};
-	SafeContextBase::SafeMemoryManager::~SafeMemoryManager() noexcept
+	SafeContextBase::MemoryManager::~MemoryManager() noexcept
 	{
 		this->shutdown();
 	};
 
 	SafeContextBase::SafeContextBase()
 	{
-		this->life = true;
-
-		if (SafeContextBase::SafeMemoryManager::getClassification() == true)
+		if (SafeContextBase::MemoryManager::getClassification() == true)
 		{
-			SafeMemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
+			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
 		}
 	};
 	SafeContextBase::SafeContextBase(const bool& classification)
 	{
-		this->life = true;
-
 		if (classification == true)
 		{
-			SafeMemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
+			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
 		}
 	};
 	SafeContextBase::SafeContextBase(const SafeContextBase& other) noexcept(false)
 	{
-		this->life = true;
-
-		if (SafeContextBase::SafeMemoryManager::getClassification() == true)
+		if (SafeContextBase::MemoryManager::getClassification() == true)
 		{
-			SafeMemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
+			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
 		}
 	};
 	SafeContextBase::SafeContextBase(SafeContextBase&& other) noexcept(false)
 	{
-		this->life = true;
-
-		if (SafeContextBase::SafeMemoryManager::getClassification() == true)
+		if (SafeContextBase::MemoryManager::getClassification() == true)
 		{
-			SafeMemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
+			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
 		}
 	};
 	SafeContextBase::~SafeContextBase() noexcept(false)
 	{
-		if (SafeContextBase::SafeMemoryManager::getClassification() == true)
+		if (SafeContextBase::MemoryManager::getClassification() == true)
 		{
-			SafeMemoryManager::StaticMemoryManagerReference.displaceInstance(this);
-
-			if (this->life == false)
+			try
 			{
-				SafeMemoryManager::StaticMemoryManagerReference.forceShutdown(this);
+				MemoryManager::StaticMemoryManagerReference.displaceInstance(this);
+			}
+			catch (const SafeContextException&)
+			{
+				MemoryManager::StaticMemoryManagerReference.forceShutdown(this);
 
 				throw SafeContextException("The destructor of `SafeContextBase` is invoked manually on a polymorphic instance of type `SafeContextBase` which isn't managed or tracked!");
-			}
-			else
-			{
-				this->life = false;
 			}
 		}
 	};
 
 
-	atomic<bool> SafeContextBase::SafeMemoryManager::Classification{true};
-	recursive_mutex SafeContextBase::SafeMemoryManager::ClassificationGuard = recursive_mutex();
-	mutex SafeContextBase::SafeMemoryManager::ShutdownGuard = mutex();
-	atomic<bool> SafeContextBase::SafeMemoryManager::Multithreading{false};
-	SafeContextBase::SafeMemoryManager& SafeContextBase::SafeMemoryManager::StaticMemoryManagerReference = SafeContextBase::SafeMemoryManager::initializeStaticMemoryManager();
+	atomic<bool> SafeContextBase::MemoryManager::Classification{true};
+	recursive_mutex SafeContextBase::MemoryManager::ClassificationGuard = recursive_mutex();
+	mutex SafeContextBase::MemoryManager::ShutdownGuard = mutex();
+	atomic<bool> SafeContextBase::MemoryManager::Multithreading{false};
+	SafeContextBase::MemoryManager& SafeContextBase::MemoryManager::StaticMemoryManagerReference = SafeContextBase::MemoryManager::initializeStaticMemoryManager();
 
 
-	void SafeContextBase::SafeMemoryManager::shutdown() noexcept
+	void SafeContextBase::MemoryManager::shutdown() noexcept
 	{
 		size_t i = 0;
 		
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<mutex> shutdownLock(ShutdownGuard);
 
@@ -356,7 +346,7 @@ namespace Safe
 					else
 					{
 						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-						(this->trackedInstancePointerQueue).pop_front();
+						//(this->trackedInstancePointerQueue).pop_front();
 					}
 				}
 
@@ -378,7 +368,7 @@ namespace Safe
 					else
 					{
 						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-						(this->trackedInstancePointerQueue).pop_front();
+						//(this->trackedInstancePointerQueue).pop_front();
 					}
 				}
 
@@ -387,9 +377,9 @@ namespace Safe
 		}
 	};
 
-	bool SafeContextBase::SafeMemoryManager::getClassification() noexcept
+	bool SafeContextBase::MemoryManager::getClassification() noexcept
 	{
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<recursive_mutex> classificationLock(ClassificationGuard);
 
@@ -401,23 +391,23 @@ namespace Safe
 		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::setClassification(const bool& classification) noexcept
+	void SafeContextBase::MemoryManager::setClassification(const bool& classification) noexcept
 	{
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<recursive_mutex> classificationLock(ClassificationGuard);
 
-			SafeMemoryManager::Classification.store(classification);
+			MemoryManager::Classification.store(classification);
 		}
 		else
 		{
-			SafeMemoryManager::Classification.store(classification);
+			MemoryManager::Classification.store(classification);
 		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::helpInitializeChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality,const DefaultConstructionInvoker& constructionInvoker)
+	void SafeContextBase::MemoryManager::helpInitializeChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality,const DefaultConstructionInvoker& constructionInvoker)
 	{
-		SafeContextBase::SafeMemoryManager::ScopedClassification classifier(false);
+		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
 		size_t i = 0;
 		size_t constructionCardinality = 0;
 
@@ -440,9 +430,9 @@ namespace Safe
 		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::helpDuplicateChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const vector<SafeContextBase*>& sourceElementPointers,const size_t& cardinality,const CopyConstructionInvoker& constructionInvoker)
+	void SafeContextBase::MemoryManager::helpDuplicateChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const vector<SafeContextBase*>& sourceElementPointers,const size_t& cardinality,const CopyConstructionInvoker& constructionInvoker)
 	{
-		SafeContextBase::SafeMemoryManager::ScopedClassification classifier(false);
+		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
 		size_t i = 0;
 		size_t constructionCardinality = 0;
 
@@ -465,9 +455,9 @@ namespace Safe
 		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::helpDestroyChunk(const vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality)
+	void SafeContextBase::MemoryManager::helpDestroyChunk(const vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality)
 	{
-		SafeContextBase::SafeMemoryManager::ScopedClassification classifier(false);
+		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
 		size_t i = 0;
 
 		for (i = 0;i < cardinality;i++)
@@ -476,9 +466,9 @@ namespace Safe
 		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::helpDisposeChunk(const vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality)
+	void SafeContextBase::MemoryManager::helpDisposeChunk(const vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality)
 	{
-		SafeContextBase::SafeMemoryManager::ScopedClassification classifier(false);
+		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
 		size_t i = 0;
 
 		for (i = 0;i < cardinality;i++)
@@ -487,23 +477,23 @@ namespace Safe
 		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::reconstructSafely(SafeContextBase* const instancePointer,const DefaultConstructionInvoker& constructionInvoker)
+	void SafeContextBase::MemoryManager::reconstructSafely(SafeContextBase* const instancePointer,const DefaultConstructionInvoker& constructionInvoker)
 	{
-		SafeContextBase::SafeMemoryManager::ScopedClassification classifier(false);
+		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
 		static_cast<SafeContextBase*>(instancePointer)->~SafeContextBase();
 		constructionInvoker(instancePointer);
 	};
 
-	SafeContextBase::SafeMemoryManager& SafeContextBase::SafeMemoryManager::initializeStaticMemoryManager() noexcept
+	SafeContextBase::MemoryManager& SafeContextBase::MemoryManager::initializeStaticMemoryManager() noexcept
 	{
-		static SafeMemoryManager instance = SafeMemoryManager();
+		static MemoryManager instance = MemoryManager();
 
 		return instance;
 	};
 
-	void SafeContextBase::SafeMemoryManager::emplaceInstance(SafeContextBase* const instancePointer)
+	void SafeContextBase::MemoryManager::emplaceInstance(SafeContextBase* const instancePointer)
 	{
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<recursive_mutex> trackerLock(this->memoryTrackerSynchronizationGuard);
 			(this->trackedInstancePointerQueue).push_back(instancePointer);
@@ -514,11 +504,12 @@ namespace Safe
 		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::displaceInstance(SafeContextBase* const instancePointer) noexcept
+	void SafeContextBase::MemoryManager::displaceInstance(SafeContextBase* const instancePointer)
 	{
 		size_t i = 0;
+		bool existence = false;
 
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<recursive_mutex> trackerLock(this->memoryTrackerSynchronizationGuard);
 			lock_guard<mutex> recyclerLock(this->memoryRecyclerSynchronizationGuard);
@@ -529,6 +520,7 @@ namespace Safe
 				if ((this->trackedInstancePointerQueue)[i] == instancePointer)
 				{
 					(this->trackedInstancePointerQueue).erase((this->trackedInstancePointerQueue).begin() + i);
+					existence = true;
 					break;
 				}
 			}
@@ -556,6 +548,7 @@ namespace Safe
 				if ((this->trackedInstancePointerQueue)[i] == instancePointer)
 				{
 					(this->trackedInstancePointerQueue).erase((this->trackedInstancePointerQueue).begin() + i);
+					existence = true;
 					break;
 				}
 			}
@@ -574,20 +567,25 @@ namespace Safe
 				}
 			}
 		}
+
+		if (existence == false)
+		{
+			throw SafeContextException("Can't displace instance provided by argument `instancePointer` because it is not managed or the double destruction is involved!");
+		}
 	};
 
-	void SafeContextBase::SafeMemoryManager::recycle(SafeContextBase& instanceReference)
+	void SafeContextBase::MemoryManager::recycle(SafeContextBase& instanceReference)
 	{
 		this->recycle(&instanceReference);
 	};
 
-	void SafeContextBase::SafeMemoryManager::recycle(SafeContextBase* const instancePointer)
+	void SafeContextBase::MemoryManager::recycle(SafeContextBase* const instancePointer)
 	{
 		bool existence = false;
 		size_t i = 0;
 		size_t j = 0;
 
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<recursive_mutex> trackerLock(this->memoryTrackerSynchronizationGuard);
 			lock_guard<mutex> recyclerLock(this->memoryRecyclerSynchronizationGuard);
@@ -647,12 +645,12 @@ namespace Safe
 		}
 	};
 
-	SafeContextBase* SafeContextBase::SafeMemoryManager::upcycle(const type_info& typeInformation) noexcept
+	SafeContextBase* SafeContextBase::MemoryManager::upcycle(const type_info& typeInformation) noexcept
 	{
 		size_t i = 0;
 		SafeContextBase* result = nullptr;
 
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<mutex> recyclerLock(this->memoryRecyclerSynchronizationGuard);
 			size_t numberOfRecycledPointers = (this->recycledInstancePointers).size();
@@ -685,11 +683,11 @@ namespace Safe
 		return result;
 	};
 
-	void SafeContextBase::SafeMemoryManager::forceShutdown(const SafeContextBase* pointerInDangerZone)
+	void SafeContextBase::MemoryManager::forceShutdown(const SafeContextBase* pointerInDangerZone)
 	{
 		size_t i = 0;
 		
-		if (SafeContextBase::SafeMemoryManager::Multithreading == true)
+		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
 			lock_guard<mutex> shutdownLock(ShutdownGuard);
 
@@ -708,15 +706,13 @@ namespace Safe
 					else
 					{
 						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-
-						if (currentInstancePointer != pointerInDangerZone)
-						{
-							(this->trackedInstancePointerQueue).pop_front();
-						}
 					}
 				}
 
-				::delete currentInstancePointer;
+				if (currentInstancePointer != pointerInDangerZone)
+				{
+					::delete currentInstancePointer;
+				}
 			}
 		}
 		else
@@ -734,15 +730,13 @@ namespace Safe
 					else
 					{
 						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-
-						if (currentInstancePointer != pointerInDangerZone)
-						{
-							(this->trackedInstancePointerQueue).pop_front();
-						}
 					}
 				}
 
-				::delete currentInstancePointer;
+				if (currentInstancePointer != pointerInDangerZone)
+				{
+					::delete currentInstancePointer;
+				}
 			}
 		}
 	};
@@ -794,39 +788,39 @@ namespace Safe
 
 	void SafeContextBase::destructInstanceOnMemoryHeap(SafeContextBase* const instancePointer) noexcept
 	{
-		SafeContextBase::SafeMemoryManager::ScopedClassification classifier(false);
-		SafeMemoryManager::StaticMemoryManagerReference.displaceInstance(instancePointer);
+		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
+		MemoryManager::StaticMemoryManagerReference.displaceInstance(instancePointer);
 		::delete instancePointer;
 	};
 
 	void SafeContextBase::reconstructSafely(SafeContextBase* const instancePointer,const DefaultConstructionInvoker& constructionInvoker)
 	{
-		SafeMemoryManager::reconstructSafely(instancePointer,constructionInvoker);
+		MemoryManager::reconstructSafely(instancePointer,constructionInvoker);
 	};
 
 	void SafeContextBase::helpInitializeChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality,const DefaultConstructionInvoker& constructionInvoker)
 	{
-		SafeMemoryManager::helpInitializeChunk(chunkBufferElementPointers,cardinality,constructionInvoker);
+		MemoryManager::helpInitializeChunk(chunkBufferElementPointers,cardinality,constructionInvoker);
 	};
 
 	void SafeContextBase::helpDuplicateChunk(std::vector<SafeContextBase*>& chunkBufferElementPointers,const std::vector<SafeContextBase*>& sourceElementPointers,const std::size_t& cardinality,const CopyConstructionInvoker& constructionInvoker)
 	{
-		SafeMemoryManager::helpDuplicateChunk(chunkBufferElementPointers,sourceElementPointers,cardinality,constructionInvoker);
+		MemoryManager::helpDuplicateChunk(chunkBufferElementPointers,sourceElementPointers,cardinality,constructionInvoker);
 	};
 
 	void SafeContextBase::destroyDerivedChunkOnMemoryHeap(const std::vector<SafeContextBase*>& chunkBufferElementPointers,const std::size_t& cardinality)
 	{
-		SafeMemoryManager::helpDestroyChunk(chunkBufferElementPointers,cardinality);
+		MemoryManager::helpDestroyChunk(chunkBufferElementPointers,cardinality);
 	};
 
 	void SafeContextBase::helpDisposeChunk(const vector<SafeContextBase*>& chunkBufferElementPointers,const size_t& cardinality)
 	{
-		SafeMemoryManager::helpDisposeChunk(chunkBufferElementPointers,cardinality);
+		MemoryManager::helpDisposeChunk(chunkBufferElementPointers,cardinality);
 	};
 
 	SafeContextBase* SafeContextBase::upcycle(const type_info& typeInformation) noexcept
 	{
-		return SafeMemoryManager::StaticMemoryManagerReference.upcycle(typeInformation);
+		return MemoryManager::StaticMemoryManagerReference.upcycle(typeInformation);
 	};
 
 	void SafeContextBase::finalize(SafeContextBase*& pointer) noexcept
@@ -836,17 +830,17 @@ namespace Safe
 
 	void SafeContextBase::enableMultithreadedMode() noexcept
 	{
-		SafeContextBase::SafeMemoryManager::Multithreading = true;
+		SafeContextBase::MemoryManager::Multithreading = true;
 	};
 
 	void SafeContextBase::recycle(SafeContextBase& instanceReference)
 	{
-		SafeMemoryManager::StaticMemoryManagerReference.recycle(instanceReference);
+		MemoryManager::StaticMemoryManagerReference.recycle(instanceReference);
 	};
 
 	void SafeContextBase::recycle(SafeContextBase* const instancePointer)
 	{
-		SafeMemoryManager::StaticMemoryManagerReference.recycle(instancePointer);
+		MemoryManager::StaticMemoryManagerReference.recycle(instancePointer);
 	};
 
 	size_t SafeContextBase::getMemorySize() const noexcept

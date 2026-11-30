@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -38,10 +38,10 @@
 namespace Safe
 {
 	/// <summary>
-	///		C++ class template: `SafeMemoryChunk`.
+	///		C++ class template: `MemoryChunk`.
 	/// </summary>
 	/// <typeparam name="GenericTypeOfSafeContextDerivative"></typeparam>
-	template<typename GenericTypeOfSafeContextDerivative> requires std::equality_comparable<GenericTypeOfSafeContextDerivative> class SafeContextBase::SafeMemoryChunk final : public SafeContextBase
+	template<typename GenericTypeOfSafeContextDerivative> requires std::equality_comparable<GenericTypeOfSafeContextDerivative> class SafeContextBase::MemoryChunk final : public SafeContextBase
 	{
 	private:
 		GenericTypeOfSafeContextDerivative* composedBufferPointer;
@@ -80,19 +80,26 @@ namespace Safe
 		static_assert((std::is_copy_assignable<GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type having a copy assignment operator!");
 		static_assert((std::is_move_assignable<GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type having a move assignment operator!");
 
+
+		/// <summary>
+		///		C++ functional pointer type: `ElementInspector`.
+		/// </summary>
+		/// <param name="element"></param>
+		/// <returns>void</returns>
+		typedef void (*ElementInspector)(const GenericTypeOfSafeContextDerivative& element);
 		
 		/// <summary>
-		///		C++ functional pointer type: `SafeMemoryChunkElementMutator`.
+		///		C++ functional pointer type: `ElementMutator`.
 		/// </summary>
-		/// <param name="instancePointer"></param>
+		/// <param name="elementReference"></param>
 		/// <returns>void</returns>
-		typedef void (*SafeMemoryChunkElementMutator)(GenericTypeOfSafeContextDerivative* const instancePointer);
+		typedef void (*ElementMutator)(GenericTypeOfSafeContextDerivative& elementReference);
 
 
 		/// <summary>
-		///		Constructor of `SafeMemoryChunk`.
+		///		Constructor of `MemoryChunk`.
 		/// </summary>
-		inline explicit SafeMemoryChunk() : SafeContextBase()
+		inline explicit MemoryChunk() : SafeContextBase()
 		{
 			this->cardinality = 10;
 			std::vector<SafeContextBase*> chunkBufferElementPointers = std::vector<SafeContextBase*>();
@@ -124,10 +131,10 @@ namespace Safe
 		};
 
 		/// <summary>
-		///		Constructor of `SafeMemoryChunk`.
+		///		Constructor of `MemoryChunk`.
 		/// </summary>
 		/// <param name="cardinality"></param>
-		inline explicit SafeMemoryChunk(const std::size_t& cardinality) : SafeContextBase()
+		inline explicit MemoryChunk(const std::size_t& cardinality) : SafeContextBase()
 		{
 			this->cardinality = cardinality;
 			std::vector<SafeContextBase*> chunkBufferElementPointers = std::vector<SafeContextBase*>();
@@ -159,10 +166,10 @@ namespace Safe
 		};
 
 		/// <summary>
-		///		Copy constructor of `SafeMemoryChunk`.
+		///		Copy constructor of `MemoryChunk`.
 		/// </summary>
 		/// <param name="other"></param>
-		inline SafeMemoryChunk(const SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& other) : SafeContextBase(static_cast<const SafeContextBase&>(other))
+		inline MemoryChunk(const MemoryChunk<GenericTypeOfSafeContextDerivative>& other) : SafeContextBase(static_cast<const SafeContextBase&>(other))
 		{
 			if (other.cardinality > 0)
 			{
@@ -236,10 +243,10 @@ namespace Safe
 		};
 
 		/// <summary>
-		///		Move constructor of `SafeMemoryChunk`.
+		///		Move constructor of `MemoryChunk`.
 		/// </summary>
 		/// <param name="other"></param>
-		inline SafeMemoryChunk(SafeMemoryChunk<GenericTypeOfSafeContextDerivative>&& other) noexcept(false) : SafeContextBase(static_cast<SafeContextBase&&>(other))
+		inline MemoryChunk(MemoryChunk<GenericTypeOfSafeContextDerivative>&& other) noexcept(false) : SafeContextBase(static_cast<SafeContextBase&&>(other))
 		{
 			this->cardinality = static_cast<std::size_t&&>(other.cardinality);
 			other.cardinality = 0;
@@ -248,9 +255,9 @@ namespace Safe
 		};
 
 		/// <summary>
-		///		Destructor of `SafeMemoryChunk`.
+		///		Destructor of `MemoryChunk`.
 		/// </summary>
-		inline virtual ~SafeMemoryChunk() noexcept(false) override
+		inline virtual ~MemoryChunk() noexcept(false) override
 		{
 			if (this->composedBufferPointer != nullptr)
 			{
@@ -276,8 +283,8 @@ namespace Safe
 		///		operator=
 		/// </summary>
 		/// <param name="other"></param>
-		/// <returns>SafeMemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
-		inline SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(const SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& other) = delete;
+		/// <returns>MemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
+		inline MemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(const MemoryChunk<GenericTypeOfSafeContextDerivative>& other) = delete;
 
 		/// <summary>
 		///		dynamic
@@ -285,8 +292,8 @@ namespace Safe
 		///		operator=
 		/// </summary>
 		/// <param name="other"></param>
-		/// <returns>SafeMemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
-		inline SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(SafeMemoryChunk<GenericTypeOfSafeContextDerivative>&& other) = delete;
+		/// <returns>MemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
+		inline MemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(MemoryChunk<GenericTypeOfSafeContextDerivative>&& other) = delete;
 
 		/// <summary>
 		///		dynamic
@@ -299,13 +306,13 @@ namespace Safe
 		{
 			if (index >= this->cardinality)
 			{
-				SafeMemoryChunk<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,this->cardinality);
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,this->cardinality);
 			}
 			else
 			{
 				if (this->composedBufferPointer == nullptr)
 				{
-					SafeMemoryChunk<GenericTypeOfSafeContextDerivative>::throwAccessViolationException(index);
+					MemoryChunk<GenericTypeOfSafeContextDerivative>::throwAccessViolationException(index);
 				}
 				else
 				{
@@ -357,11 +364,27 @@ namespace Safe
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
-		/// <param name="mutator"></param>
+		/// <param name="inspector"></param>
 		/// <returns>void</returns>
-		inline void mutate(const std::size_t& index,const SafeMemoryChunkElementMutator& mutator)
+		/// <exception cref="SafeContextException"/>
+		inline void inspectElement(const std::size_t& index,const ElementInspector& inspector)
 		{
-			this->mutateElementByIndex(index,mutator);
+			if (index >= this->cardinality)
+			{
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,this->cardinality);
+			}
+			else if ((this->composedBufferPointer == nullptr) || (&((this->composedBufferPointer)[index]) == nullptr))
+			{
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwAccessViolationException(index);
+			}
+			else if (inspector == nullptr)
+			{
+				throw SafeContextException("Argument `inspector` is null!");
+			}
+			else
+			{
+				inspector(static_cast<GenericTypeOfSafeContextDerivative&>((this->composedBufferPointer)[index]));
+			}
 		};
 
 		/// <summary>
@@ -371,19 +394,24 @@ namespace Safe
 		/// <param name="index"></param>
 		/// <param name="mutator"></param>
 		/// <returns>void</returns>
-		inline void mutateElementByIndex(const std::size_t& index,const SafeMemoryChunkElementMutator& mutator)
+		/// <exception cref="SafeContextException"/>
+		inline void mutateElement(const std::size_t& index,const ElementMutator& mutator)
 		{
 			if (index >= this->cardinality)
 			{
-				SafeMemoryChunk<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,this->cardinality);
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,this->cardinality);
 			}
 			else if ((this->composedBufferPointer == nullptr) || (&((this->composedBufferPointer)[index]) == nullptr))
 			{
-				SafeMemoryChunk<GenericTypeOfSafeContextDerivative>::throwAccessViolationException(index);
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwAccessViolationException(index);
+			}
+			else if (mutator == nullptr)
+			{
+				throw SafeContextException("Argument `mutator` is null!");
 			}
 			else
 			{
-				mutator(static_cast<GenericTypeOfSafeContextDerivative*>(&((this->composedBufferPointer)[index])));
+				mutator(static_cast<GenericTypeOfSafeContextDerivative&>((this->composedBufferPointer)[index]));
 			}
 		};
 
@@ -415,11 +443,11 @@ namespace Safe
 	///		C++ type name alias: `SafeMemoryChunk`.
 	/// </summary>
 	/// <typeparam name="GenericTypeOfSafeContextDerivative"></typeparam>
-	template<typename GenericTypeOfSafeContextDerivative> using SafeMemoryChunk = SafeContextBase::SafeMemoryChunk<GenericTypeOfSafeContextDerivative>;
+	template<typename GenericTypeOfSafeContextDerivative> using SafeMemoryChunk = SafeContextBase::MemoryChunk<GenericTypeOfSafeContextDerivative>;
 
 	/// <summary>
 	///		C++ type name alias: `SafeArray`.
 	/// </summary>
 	/// <typeparam name="GenericTypeOfSafeContextDerivative"></typeparam>
-	template<typename GenericTypeOfSafeContextDerivative> using SafeArray = SafeContextBase::SafeMemoryChunk<GenericTypeOfSafeContextDerivative>;
+	template<typename GenericTypeOfSafeContextDerivative> using SafeArray = SafeContextBase::MemoryChunk<GenericTypeOfSafeContextDerivative>;
 };

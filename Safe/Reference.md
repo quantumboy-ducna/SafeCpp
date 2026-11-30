@@ -8,7 +8,7 @@ The term "managed types" in this library can be understood as types that inherit
 
 You may ask if there is any way to handle the case where the memory usages of programs that use `Safe::SafeContextBase` are heavy? The only way to reclaim memory in this situation is to recycle instances that are no longer intented to be used. However, that will be confusing as you are holding a reference to an instance that has been recycled and after being repurposed, the underlying data of that instance changed dramatically. This is a trade-off for being safe, since unlike programming languages such as Rust, data in C++ is mutable by default.
 
-`Safe` also has a feature that allows bulk allocation (memory arena) that quickly allocates multiple instances of the same type derived from `Safe::SafeContextBase`, for high performance purposes. It is the class template `Safe::SafeContextBase::SafeMemoryChunk` that is designed to inherit `Safe::SafeContextBase` and be capable of creating and managing memory chunk(s). The namespace also has several utility types that provide useful features under the safe context, like `SafeFunction` and `SafeEvent`.
+`Safe` also has a feature that allows bulk allocation (memory arena) that quickly allocates multiple instances of the same type derived from `Safe::SafeContextBase`, for high performance purposes. It is the class template `Safe::SafeContextBase::MemoryChunk` that is designed to inherit `Safe::SafeContextBase` and be capable of creating and managing memory chunk(s). The namespace also has several utility types that provide useful features under the safe context, like `SafeFunction` and `SafeEvent`.
 
 
 ### Definitions
@@ -33,13 +33,13 @@ On Windows, in order to avoid the confusion between the `.lib` files that go wit
 The library consists of a namespace called `Safe`. Namespace `Safe` offers several classes for custom managed types and bulk allocation with memory chunks.
 
 - [SafeContextBase](#safecontextbase) — the base type for managed instances; any type that inherits this class will be managed by `Safe` runtime library and doesn't manage memory manually.
-- [SafeContextBase::SafeMemoryManager](#safecontextbasesafememorymanager) — internal type; a class that manages memory for `Safe` runtime library and is only provided with a forward declaration.
-- [SafeContextBase::SafeMemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;](#safecontextbasesafememorychunkgenerictypeofsafecontextderivative) — a fixed-size class template that performs bulk arena allocations to gain higher performance.
+- [SafeContextBase::MemoryManager](#safecontextbasememorymanager) — internal type; a class that manages memory for `Safe` runtime library and is only provided with a forward declaration.
+- [SafeContextBase::MemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;](#safecontextbasesafememorychunkgenerictypeofsafecontextderivative) — a fixed-size class template that performs bulk arena allocations to gain higher performance.
 - [SafeFunction](#safefunction) - a functional class that is managed and essentially wraps `std::function`.
 - [SafeEvent](#safeevent) - an event class that provides event-driven mechanisms under the safe context.
 - [SafeEventHandler&lt;GenericTypeOfSafeEvent&gt;](#safeeventhandlergenerictypeofsafeevent) - an event class that provides event-driven mechanisms under the safe context.
 - [SafeString&lt;GenericTypeOfCharacter&gt;](#safestringgenerictypeofcharacter) - an immutable string class under the safe context.
-- [SafeStringBuilder](#safestringbuilder) - an immutable string builder class under the safe context which is responsible for creating instance(s) of `SafeString`.
+- [SafeString::Builder](#safestringbuilder) - an immutable string builder class under the safe context which is responsible for creating instance(s) of `SafeString`.
 - [SafeContextException](#safecontextexception) - an exception class that is used for exception handling inside namespace `Safe`.
 
 #### <a name="safecontextbase"></a> SafeContextBase
@@ -296,7 +296,7 @@ This method template repurposes an instance of type `GenericTypeOfSafeContextDer
 - `createDerivedChunkOnMemoryHeap(const std::size_t& chunkCardinality)`
 ```c++
 public:
-	template<typename GenericTypeOfSafeContextDerivative> static inline SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& createDerivedChunkOnMemoryHeap(const std::size_t& chunkCardinality);
+	template<typename GenericTypeOfSafeContextDerivative> static inline MemoryChunk<GenericTypeOfSafeContextDerivative>& createDerivedChunkOnMemoryHeap(const std::size_t& chunkCardinality);
 ```
 
 This method template acts as a helper to create a memory chunk of instances of `GenericTypeOfSafeContextDerivative` whose cardinality is provided by argument `chunkCardinality`. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`. 
@@ -326,12 +326,12 @@ public:
 This method returns the hash code of the current polymorphic instance's type.
 	
 
-#### <a name="safecontextbasesafememorymanager"></a> SafeContextBase::SafeMemoryManager
+#### <a name="safecontextbasememorymanager"></a> SafeContextBase::MemoryManager
 
 ##### Declaration
 
 ```c++
-class SafeMemoryManager;
+class SafeContextBase::MemoryManager;
 ```
 
 
@@ -340,12 +340,12 @@ class SafeMemoryManager;
 An internal class that provides the core functionalities for `Safe` runtime library.
 
 
-#### <a name="safecontextbasesafememorychunkgenerictypeofsafecontextderivative"></a> SafeContextBase::SafeMemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;
+#### <a name="safecontextbasememorychunkgenerictypeofsafecontextderivative"></a> SafeContextBase::MemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;
 
 ##### Declaration
 
 ```c++
-template<typename GenericTypeOfSafeContextDerivative> class SafeContextBase::SafeMemoryChunk;
+template<typename GenericTypeOfSafeContextDerivative> class SafeContextBase::MemoryChunk;
 ```
 
 
@@ -357,10 +357,10 @@ Declared and defined in `SafeMemoryChunk.h`. A specialized class template for bu
 
 ##### Member Types
 
-- `SafeMemoryChunkElementMutator`
+- `ElementMutator`
 ```c++
 public:
-	typedef void (*SafeMemoryChunkElementMutator)(GenericTypeOfSafeContextDerivative* const instancePointer);
+	typedef void (*ElementMutator)(GenericTypeOfSafeContextDerivative* const instancePointer);
 ```
 
 This functional pointer type acts as the function prototype for invoking the default constructor of any derivative of `SafeContextBase`.
@@ -368,71 +368,74 @@ This functional pointer type acts as the function prototype for invoking the def
 
 ##### Type aliases
 
-- `SafeVector`
+- `SafeMemoryChunk`
 ```c++
-	template<typename GenericTypeOfSafeContextDerivative> using SafeVector = SafeContextBase::SafeMemoryChunk<GenericTypeOfSafeContextDerivative>;
+	template<typename GenericTypeOfSafeContextDerivative> using SafeMemoryChunk = SafeContextBase::MemoryChunk<GenericTypeOfSafeContextDerivative>;
 ```
 
-An alias that serves as a safe version of `std::vector`.
+- `SafeArray`
+```c++
+	template<typename GenericTypeOfSafeContextDerivative> using SafeArray = SafeContextBase::MemoryChunk<GenericTypeOfSafeContextDerivative>;
+```
 
 
 ##### Methods
 
-- `SafeMemoryChunk()`
+- `MemoryChunk()`
 ```c++
 public:
-	inline constexpr explicit SafeMemoryChunk();
+	inline constexpr explicit MemoryChunk();
 ```
 
-Default constructor of type `SafeMemoryChunk`. It constructs a generic instance of type `SafeMemoryChunk`. Each instance of `SafeMemoryChunk` is a memory chunk that has 10 elements.
+Default constructor of type `MemoryChunk`. It constructs a generic instance of type `MemoryChunk`. Each instance of `MemoryChunk` is a memory chunk that has 10 elements.
 
-- `SafeMemoryChunk(const std::size_t& cardinality)`
+- `MemoryChunk(const std::size_t& cardinality)`
 ```c++
 public:
-	inline explicit SafeMemoryChunk(const std::size_t& cardinality)
+	inline explicit MemoryChunk(const std::size_t& cardinality)
 ```
 
-Constructor of `SafeMemoryChunk`. It constructs a generic instance of type `SafeMemoryChunk`. Each instance of `SafeMemoryChunk` is a memory chunk that has a fixed cardinality provided by argument `cardinality`.
+Constructor of `MemoryChunk`. It constructs a generic instance of type `MemoryChunk`. Each instance of `MemoryChunk` is a memory chunk that has a fixed cardinality provided by argument `cardinality`.
 
-- `SafeMemoryChunk(const SafeMemoryChunk& other)`
+- `MemoryChunk(const MemoryChunk& other)`
 ```c++
 public:
-	inline SafeMemoryChunk(const SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& other);
+	inline MemoryChunk(const MemoryChunk<GenericTypeOfSafeContextDerivative>& other);
 ```
 
-Copy constructor of `SafeMemoryChunk`. It constructs a generic instance of type `SafeMemoryChunk` from another one with the same generic type argument.
+Copy constructor of `MemoryChunk`. It constructs a generic instance of type `MemoryChunk` from another one with the same generic type argument.
 
-- `SafeMemoryChunk(SafeMemoryChunk&&)`
+- `MemoryChunk(MemoryChunk&&)`
 ```c++
 private:
-	inline SafeMemoryChunk(SafeMemoryChunk<GenericTypeOfSafeContextDerivative>&& other) noexcept(false);
+	inline MemoryChunk(MemoryChunk<GenericTypeOfSafeContextDerivative>&& other) noexcept(false);
 ```
 
-Move constructor of `SafeMemoryChunk`. It constructs a generic instance of type `SafeMemoryChunk` from another one with the same generic type argument.
+Move constructor of `MemoryChunk`. It constructs a generic instance of type `MemoryChunk` from another one with the same generic type argument.
 
-- `~SafeMemoryChunk()`
+- `~MemoryChunk()`
 ```c++
 public:
-	inline ~SafeMemoryChunk() noexcept(true) override;
+	inline ~MemoryChunk() noexcept(true) override;
 ```
 	
-Destructor of `SafeMemoryChunk`. It destructs a generic instance of type `SafeMemoryChunk`. This destructor will always throw an exception and eventually terminate the program if trying to invoke manually.
+Destructor of `MemoryChunk`. It destructs a generic instance of type `MemoryChunk`. This destructor will always throw an exception and eventually terminate the program if trying to invoke manually.
 
-- `operator=(const SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& other)`
+- `operator=(const MemoryChunk<GenericTypeOfSafeContextDerivative>& other)`
 ```c++
 private:
-	inline SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(const SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& other) = delete;
+	inline MemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(const MemoryChunk<GenericTypeOfSafeContextDerivative>& other) = delete;
 ```
 
-Overload of `operator=`, the copy assignment operator. The operator is disabled for `SafeMemoryChunk`.
+Overload of `operator=`, the copy assignment operator. The operator is disabled for `MemoryChunk`.
 	
-- `operator=(SafeMemoryChunk<GenericTypeOfSafeContextDerivative>&& other)`
+- `operator=(MemoryChunk<GenericTypeOfSafeContextDerivative>&& other)`
 ```c++
 private:
-	inline SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(SafeMemoryChunk<GenericTypeOfSafeContextDerivative>&& other) = delete;
+	inline MemoryChunk<GenericTypeOfSafeContextDerivative>& operator=(MemoryChunk<GenericTypeOfSafeContextDerivative>&& other) = delete;
 ```
 
-Overload of `operator=`, the move assignment operator. The operator is disabled for `SafeMemoryChunk`.
+Overload of `operator=`, the move assignment operator. The operator is disabled for `MemoryChunk`.
 
 - `operator[](const std::size_t& index)`
 ```c++
@@ -472,7 +475,7 @@ public:
 	inline bool contains(const GenericTypeOfSafeContextDerivative& element) const;
 ```
 
-This method checks if the current instance of `SafeMemoryChunk` contains an element of type `GenericTypeOfSafeContextDerivative` specified by argument `element`.
+This method checks if the current instance of `MemoryChunk` contains an element of type `GenericTypeOfSafeContextDerivative` specified by argument `element`.
 
 - `mutate(const std::size_t& index,const SafeMemoryChunkElementMutator& mutator)`
 ```c++
@@ -912,7 +915,7 @@ Declared and defined in `SafeString.h`. An immutable string class template that 
 
 ##### Member Types
 
-- `SafeStringBuilder` - a safe class that is used for producing instance(s) of `SafeString`.
+- `Builder` - a safe class that is used for producing instance(s) of `SafeString`.
 
 	
 ##### Methods
@@ -1151,12 +1154,12 @@ public:
 This method returns a view to the current instance of `SafeString` by a generic instance of primitive string view type `std::basic_string_view`.
 
 
-#### <a name="safestringbuilder"></a> SafeStringBuilder
+#### <a name="safestringbuilder"></a> SafeString::Builder
 
 ##### Declaration
 
 ```c++
-template<typename GenericTypeOfCharacter> class SafeString<GenericTypeOfCharacter>::SafeStringBuilder;
+template<typename GenericTypeOfCharacter> class SafeString<GenericTypeOfCharacter>::Builder;
 ```
 
 
@@ -1168,78 +1171,78 @@ Declared and defined in `SafeString.h`. A string builder class that inherits `Sa
 	
 ##### Methods
 
-- `SafeStringBuilder()`
+- `Builder()`
 ```c++
 public:
-	explicit SafeStringBuilder();
+	explicit Builder();
 ```
 
-Default constructor of `SafeStringBuilder`. It constructs an instance of type `SafeStringBuilder`.
+Default constructor of `Builder`. It constructs an instance of type `Builder`.
 
 
-- `SafeStringBuilder(const std::basic_string<GenericTypeOfCharacter>& primitiveString)`
+- `Builder(const std::basic_string<GenericTypeOfCharacter>& primitiveString)`
 ```c++
 public:
-	explicit SafeStringBuilder(const std::basic_string<GenericTypeOfCharacter>& primitiveString);
+	explicit Builder(const std::basic_string<GenericTypeOfCharacter>& primitiveString);
 ```
 
-Constructor of `SafeStringBuilder`. It constructs an instance of type `SafeStringBuilder` from a primitive string instance of type `std::basic_string`.
+Constructor of `Builder`. It constructs an instance of type `Builder` from a primitive string instance of type `std::basic_string`.
 
-- `SafeStringBuilder(const SafeStringBuilder<GenericTypeOfCharacter>& other)`
+- `Builder(const Builder<GenericTypeOfCharacter>& other)`
 ```c++
 public:
-	SafeStringBuilder(const SafeStringBuilder<GenericTypeOfCharacter>& other);
+	Builder(const Builder<GenericTypeOfCharacter>& other);
 ```
 
-Copy constructor of type `SafeStringBuilder`. It constructs an instance of type `SafeStringBuilder` from another one.
+Copy constructor of type `Builder`. It constructs an instance of type `Builder` from another one.
 
-- `SafeStringBuilder(std::basic_string<GenericTypeOfCharacter>&& primitiveString)`
+- `Builder(std::basic_string<GenericTypeOfCharacter>&& primitiveString)`
 ```c++
 public:
-	explicit SafeStringBuilder(std::basic_string<GenericTypeOfCharacter>&& primitiveString);
+	explicit Builder(std::basic_string<GenericTypeOfCharacter>&& primitiveString);
 ```
 
-Move constructor of `SafeStringBuilder`. It constructs an instance of type `SafeStringBuilder` from a primitive string instance of type `std::basic_string`.
+Move constructor of `Builder`. It constructs an instance of type `Builder` from a primitive string instance of type `std::basic_string`.
 
-- `SafeStringBuilder(SafeStringBuilder&& other)`
+- `Builder(Builder&& other)`
 ```c++
 public:
-	SafeStringBuilder(SafeStringBuilder&& other) noexcept(false);
+	Builder(Builder&& other) noexcept(false);
 ```
 
-Move constructor of type `SafeStringBuilder`. It constructs an instance of type `SafeStringBuilder` from another one.
+Move constructor of type `Builder`. It constructs an instance of type `Builder` from another one.
 
-- `~SafeStringBuilder()`
+- `~Builder()`
 ```c++
 public:
-	virtual ~SafeStringBuilder() noexcept(false);
+	virtual ~Builder() noexcept(false);
 ```
 
-Destructor of type `SafeStringBuilder`. It destructs an instance of type `SafeStringBuilder`. This destructor will always throw an exception and eventually terminate the program if trying to invoke manually.
+Destructor of type `Builder`. It destructs an instance of type `Builder`. This destructor will always throw an exception and eventually terminate the program if trying to invoke manually.
 
-- `operator=(const SafeStringBuilder& other)`
+- `operator=(const Builder& other)`
 ```c++
 public:
-	SafeStringBuilder& operator=(const SafeStringBuilder& other);
+	Builder& operator=(const Builder& other);
 ```
 
-Overload of `operator=`, the copy assignment operator. It performs copy assignment from an instance of type `SafeStringBuilder` to another one.
+Overload of `operator=`, the copy assignment operator. It performs copy assignment from an instance of type `Builder` to another one.
 
-- `operator=(SafeStringBuilder&& other)`
+- `operator=(Builder&& other)`
 ```c++
 public:
-	SafeStringBuilder& operator=(SafeStringBuilder&& other) noexcept(false);
+	Builder& operator=(Builder&& other) noexcept(false);
 ```
 
-Overload of `operator=`, the move assignment operator. It performs move assignment from an instance of type `SafeStringBuilder` to another one.
+Overload of `operator=`, the move assignment operator. It performs move assignment from an instance of type `Builder` to another one.
 
 - `operator==(const SafeString<GenericTypeOfCharacter>& other)`
 ```c++
 public:
-	bool operator==(const SafeStringBuilder& other) const noexcept;
+	bool operator==(const Builder& other) const noexcept;
 ```
 
-Overload of `operator==`, the equality comparison operator. It compares the current instance of type `SafeStringBuilder` to another one provided by argument `other`.
+Overload of `operator==`, the equality comparison operator. It compares the current instance of type `Builder` to another one provided by argument `other`.
 
 - `operator[](const std::size_t& index)`
 ```c++
@@ -1247,7 +1250,7 @@ public:
 	GenericTypeOfCharacter& operator[](const std::size_t& index);
 ```
 
-Overload of `operator[]`, the indexer operator. It returns the elemental character in the current instance of `SafeStringBuilder` based on an index provided by argument `index`.
+Overload of `operator[]`, the indexer operator. It returns the elemental character in the current instance of `Builder` based on an index provided by argument `index`.
 
 - `getLength()`
 ```c++
@@ -1255,7 +1258,7 @@ public:
 	std::size_t getLength() const noexcept;
 ```
 
-This method returns the current length of the current instance of `SafeStringBuilder`.
+This method returns the current length of the current instance of `Builder`.
 
 - `append(const GenericTypeOfCharacter* const primitiveDataPointer)`
 ```c++
@@ -1263,7 +1266,7 @@ public:
 	void append(const GenericTypeOfCharacter* const primitiveDataPointer);
 ```
 
-This method appends a character sequence specified by argument `primitiveDataPointer` to the current instance of `SafeStringBuilder`.
+This method appends a character sequence specified by argument `primitiveDataPointer` to the current instance of `Builder`.
 
 - `append(const std::basic_string<GenericTypeOfCharacter>& primitiveData)`
 ```c++
@@ -1271,7 +1274,7 @@ public:
 	void append(const std::basic_string<GenericTypeOfCharacter>& primitiveData);
 ```
 
-This method appends a primitive string specified by argument `primitiveData` to the current instance of `SafeStringBuilder`.
+This method appends a primitive string specified by argument `primitiveData` to the current instance of `Builder`.
 
 - `append(const GenericTypeOfCharacter character)`
 ```c++
@@ -1279,7 +1282,7 @@ public:
 	void append(const GenericTypeOfCharacter character);
 ```
 
-This method appends a character specified by argument `character` to the current instance of `SafeStringBuilder`.
+This method appends a character specified by argument `character` to the current instance of `Builder`.
 
 - `insert(const std::size_t& index,const GenericTypeOfCharacter character)`
 ```c++
@@ -1287,7 +1290,7 @@ public:
 	void insert(const std::size_t& index,const GenericTypeOfCharacter character);
 ```
 
-This method inserts a character specified by argument `character` to the current instance of `SafeStringBuilder` at a specified position provided by argument `index`.
+This method inserts a character specified by argument `character` to the current instance of `Builder` at a specified position provided by argument `index`.
 
 - `insert(const std::size_t& index,const GenericTypeOfCharacter* const dataPointer)`
 ```c++
@@ -1295,7 +1298,7 @@ public:
 	void insert(const std::size_t& index,const GenericTypeOfCharacter* const dataPointer);
 ```
 
-This method inserts a character sequence specified by argument `dataPointer` to the current instance of `SafeStringBuilder` at a specified position provided by argument `index`.
+This method inserts a character sequence specified by argument `dataPointer` to the current instance of `Builder` at a specified position provided by argument `index`.
 
 - `insert(const std::size_t& index,const std::basic_string<GenericTypeOfCharacter>& data)`
 ```c++
@@ -1303,7 +1306,7 @@ public:
 	void insert(const std::size_t& index,const std::basic_string<GenericTypeOfCharacter>& data);
 ```
 
-This method inserts a primitive string specified by argument `data` to the current instance of `SafeStringBuilder` at a specified position provided by argument `index`.
+This method inserts a primitive string specified by argument `data` to the current instance of `Builder` at a specified position provided by argument `index`.
 
 - `remove(const std::size_t& index,const std::size_t& count)`
 ```c++
@@ -1311,7 +1314,7 @@ public:
 	void remove(const std::size_t& index,const std::size_t& count);
 ```
 
-This method removes a number of character(s) specified by argument `count` in the current instance of `SafeStringBuilder`, starting from a position provided by argument `index`.
+This method removes a number of character(s) specified by argument `count` in the current instance of `Builder`, starting from a position provided by argument `index`.
 
 - `remove(const GenericTypeOfCharacter* const dataPointer)`
 ```c++
@@ -1319,7 +1322,7 @@ public:
 	void remove(const GenericTypeOfCharacter* const dataPointer);
 ```
 
-This method removes a part of data whose value is equal to the argument `dataPointer` in the current instance of `SafeStringBuilder`.
+This method removes a part of data whose value is equal to the argument `dataPointer` in the current instance of `Builder`.
 
 - `remove(const std::basic_string<GenericTypeOfCharacter>& data)`
 ```c++
@@ -1327,7 +1330,7 @@ public:
 	void remove(const std::basic_string<GenericTypeOfCharacter>& data);
 ```
 
-This method removes a part of data whose value is equal to the argument `data` in the current instance of `SafeStringBuilder`.
+This method removes a part of data whose value is equal to the argument `data` in the current instance of `Builder`.
 
 - `remove(const SafeString<GenericTypeOfCharacter>& data)`
 ```c++
@@ -1335,7 +1338,7 @@ public:
 	void remove(const SafeString<GenericTypeOfCharacter>& data);
 ```
 
-This method removes a part of data whose value is equal to the argument `data` in the current instance of `SafeStringBuilder`.
+This method removes a part of data whose value is equal to the argument `data` in the current instance of `Builder`.
 
 - `replace(const std::size_t& position,const std::size_t& count,const std::basic_string<GenericTypeOfCharacter>& data)`
 ```c++
@@ -1343,7 +1346,7 @@ public:
 	void replace(const std::size_t& position,const std::size_t& count,const std::basic_string<GenericTypeOfCharacter>& data);
 ```
 
-This method replaces a part of data whose value is equal to the argument `data` in the current instance of `SafeStringBuilder`, starting from position specified by argument `position` and having the length provided by argument `count`.
+This method replaces a part of data whose value is equal to the argument `data` in the current instance of `Builder`, starting from position specified by argument `position` and having the length provided by argument `count`.
 
 - `clear()`
 ```c++
@@ -1351,7 +1354,7 @@ public:
 	void clear() noexcept;
 ```
 
-This method clears the underlying data buffer of the current instance of `SafeStringBuilder`, making it an empty string buffer.
+This method clears the underlying data buffer of the current instance of `Builder`, making it an empty string buffer.
 
 - `reserve(const std::size_t& cardinality)`
 ```c++
@@ -1359,7 +1362,7 @@ public:
 	void reserve(const std::size_t& cardinality);
 ```
 
-This method reserves a size of memory for the current instance of `SafeStringBuilder`, specified by argument `cardinality`.
+This method reserves a size of memory for the current instance of `Builder`, specified by argument `cardinality`.
 
 - `toString()`
 ```c++
@@ -1367,7 +1370,7 @@ public:
 	SafeString<GenericTypeOfCharacter> toString() noexcept;
 ```
 
-This method converts the current instance of `SafeStringBuilder` to an instance of `SafeString` by performing a move semantics from the underlying buffer to the target.
+This method converts the current instance of `Builder` to an instance of `SafeString` by performing a move semantics from the underlying buffer to the target.
 
 
 #### <a name="safecontextexception"></a> SafeContextException
@@ -1495,7 +1498,7 @@ For detailed semantics, examples and usage patterns see [Guide](Guide.md).
 
 ### Legal & Licensing Information
 
-Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com)
+Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com)
 
 `SafeCpp` is dual-licensed to accommodate both open-source development and proprietary commercial use:
 

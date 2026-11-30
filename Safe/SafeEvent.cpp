@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.

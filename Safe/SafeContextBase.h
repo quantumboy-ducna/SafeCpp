@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -44,9 +44,9 @@ namespace Safe
 	{
 	private:
 		/// <summary>
-		///		C++ class: `SafeMemoryManager`.
+		///		C++ class: `MemoryManager`.
 		/// </summary>
-		class SafeMemoryManager;
+		class MemoryManager;
 
 		/// <summary>
 		///		C++ functional pointer type: `DefaultConstructionInvoker`.
@@ -63,15 +63,12 @@ namespace Safe
 		/// <returns>void</returns>
 		typedef void (*CopyConstructionInvoker)(SafeContextBase* const instancePointer,const SafeContextBase* const otherInstancePointer);
 
-
-		bool life;
-
 	public:
 		/// <summary>
 		///		C++ class: `SafeMemoryChunk`.
 		/// </summary>
 		/// <typeparam name="GenericTypeOfSafeContextDerivative"></typeparam>
-		template<typename GenericTypeOfSafeContextDerivative> requires std::equality_comparable<GenericTypeOfSafeContextDerivative> class SafeMemoryChunk;
+		template<typename GenericTypeOfSafeContextDerivative> requires std::equality_comparable<GenericTypeOfSafeContextDerivative> class MemoryChunk;
 
 		/// <summary>
 		///		Constructor of `SafeContextBase`.
@@ -309,8 +306,8 @@ namespace Safe
 		/// </summary>
 		/// <typeparam name="GenericTypeOfSafeContextDerivative"></typeparam>
 		/// <param name="chunkCardinality"></param>
-		/// <returns>SafeMemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
-		template<typename GenericTypeOfSafeContextDerivative> static inline SafeMemoryChunk<GenericTypeOfSafeContextDerivative>& createDerivedChunkOnMemoryHeap(const std::size_t& chunkCardinality)
+		/// <returns>MemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
+		template<typename GenericTypeOfSafeContextDerivative> static inline MemoryChunk<GenericTypeOfSafeContextDerivative>& createDerivedChunkOnMemoryHeap(const std::size_t& chunkCardinality)
 		{
 			static_assert((std::is_base_of<SafeContextBase,GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type inherited from `SafeContextBase`!");
 			static_assert((std::is_default_constructible<GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type having a default constructor!");
@@ -320,7 +317,7 @@ namespace Safe
 			static_assert((std::is_move_assignable<GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type having a move assignment operator!");
 			static_assert((std::is_pointer<GenericTypeOfSafeContextDerivative>::value == false),"`GenericTypeOfSafeContextDerivative` can't be a pointer type!");
 
-			return *(new SafeMemoryChunk<GenericTypeOfSafeContextDerivative>(chunkCardinality));
+			return *(new MemoryChunk<GenericTypeOfSafeContextDerivative>(chunkCardinality));
 		};
 
 		/// <summary>

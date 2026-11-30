@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -31,8 +31,6 @@
 
 
 /** Main code.**/
-
-#define safe : public Safe::SafeContextBase
 
 #if defined(WINDOWS) && defined(_MSC_VER)
 #pragma unmanaged
@@ -119,3 +117,5 @@ template class CPP_SAFE_LIBRARY_TRADE std::vector<const void*,std::allocator<con
 template class CPP_SAFE_LIBRARY_TRADE std::function<void()>;
 
 #endif
+
+#define safe : public Safe::SafeContextBase

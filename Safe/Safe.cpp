@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -37,6 +37,7 @@
 #include "SafeNamespace.h"
 #include "SafeString.h"
 #include "SafeTrade.h"
+#include "SafeVector.h"
 
 /** Inclusion(s) of the standard C++ namespace(s).**/
 using namespace std;
@@ -194,9 +195,9 @@ int main()
 	try
 	{
 		//Safe::SafeContextBase::recycle(static_cast<Safe::SafeContextBase&>((*chunkPointer)[0])); //Impossible.
-		chunkPointer->mutate(0,[](Example* const instancePointer) -> void
+		chunkPointer->mutateElement(0,[](Example& instanceReference) -> void
 		{
-			Safe::SafeContextBase::recycle(static_cast<Safe::SafeContextBase*>(instancePointer));
+			Safe::SafeContextBase::recycle(instanceReference);
 		});
 	}
 	catch (const Safe::SafeContextException& exception)
@@ -555,7 +556,7 @@ int main()
 	return 0;
 };*/
 
-/*class UnsafeObject
+class UnsafeObject
 {
 
 };
@@ -563,18 +564,11 @@ int main()
 class SafeObject final : public Safe::SafeContextBase
 {
 
-};*/
+};
 
-/*#ifdef WINDOWS_VISUAL_CPP
-#define _CRTDBG_MAP_ALLOC
-#include <crtdbg.h>
-#endif
-int main()
+
+/*int main()
 {
-#ifdef WINDOWS_VISUAL_CPP
-	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-	_CrtSetReportMode(_CRT_WARN,_CRTDBG_MODE_DEBUG);
-#endif
 	size_t i = 0;
 	size_t j = 0;
 	size_t beginTick = 0;
@@ -609,16 +603,8 @@ int main()
 	return 0;
 };*/
 
-/*#ifdef WINDOWS_VISUAL_CPP
-#define _CRTDBG_MAP_ALLOC
-#include <crtdbg.h>
-#endif
-int main()
+/*int main()
 {
-#ifdef WINDOWS_VISUAL_CPP
-	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-	_CrtSetReportMode(_CRT_WARN,_CRTDBG_MODE_DEBUG);
-#endif
 	size_t i = 0;
 	size_t j = 0;
 	size_t beginTick = 0;
@@ -629,7 +615,6 @@ int main()
 	size_t totalTimeUnderUnsafeContext = 0;
 	Safe::SafeVector<SafeObject>* safeVectorPointer = ::new Safe::SafeVector<SafeObject>();
 	Safe::SafeContextBase::recycle(static_cast<Safe::SafeContextBase*>(safeVectorPointer));
-	UnsafeObject unsafeObject = UnsafeObject();
 
 	while (j < numberOfTurns)
 	{
@@ -640,8 +625,40 @@ int main()
 		elapsedTime = endTick - beginTick;
 		totalTimeUnderSafeContext += elapsedTime;
 		beginTick = chrono::high_resolution_clock::now().time_since_epoch().count();
-		volatile vector<UnsafeObject>* unsafeVectorPointer = new vector<UnsafeObject>(10,unsafeObject);
+		volatile vector<UnsafeObject>* unsafeVectorPointer = new vector<UnsafeObject>();
 		delete unsafeVectorPointer;
+		endTick = chrono::high_resolution_clock::now().time_since_epoch().count();
+		elapsedTime = endTick - beginTick;
+		totalTimeUnderUnsafeContext += elapsedTime;
+		j++;
+	}
+
+	cout << "Average time for unsafe allocation: " << ((1.0 * totalTimeUnderUnsafeContext) / 1000000000) << " second(s)." << endl;
+	cout << "Average time for safe allocation: " << ((1.0 * totalTimeUnderSafeContext) / 1000000000) << " second(s)." << endl;
+
+	return 0;
+};*/
+
+/*int main()
+{
+	size_t i = 0;
+	size_t j = 0;
+	size_t beginTick = 0;
+	size_t endTick = 0;
+	size_t numberOfTurns = 100000;
+	size_t elapsedTime = 0;
+	size_t totalTimeUnderSafeContext = 0;
+	size_t totalTimeUnderUnsafeContext = 0;
+
+	while (j < numberOfTurns)
+	{
+		beginTick = chrono::high_resolution_clock::now().time_since_epoch().count();
+		Safe::SafeVector<SafeObject> safeVector = Safe::SafeVector<SafeObject>();
+		endTick = chrono::high_resolution_clock::now().time_since_epoch().count();
+		elapsedTime = endTick - beginTick;
+		totalTimeUnderSafeContext += elapsedTime;
+		beginTick = chrono::high_resolution_clock::now().time_since_epoch().count();
+		vector<UnsafeObject> unsafeVector = vector<UnsafeObject>();
 		endTick = chrono::high_resolution_clock::now().time_since_epoch().count();
 		elapsedTime = endTick - beginTick;
 		totalTimeUnderUnsafeContext += elapsedTime;

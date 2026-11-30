@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -19,11 +19,10 @@
 
 #pragma once
 
-/** Inclusion(s) of C++ standard library header file(s).**/
-#include <string>
-
 /** Inclusion(s) of project's C++ header file(s).**/
+#include "SafeContextBase.h"
 #include "SafeNamespace.h"
+#include "SafeTrade.h"
 
 
 /** Main code.**/

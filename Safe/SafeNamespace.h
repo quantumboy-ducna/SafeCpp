@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -59,4 +59,5 @@ namespace Safe
 	class CPP_SAFE_LIBRARY_TRADE SafeContextBase;
 	class CPP_SAFE_LIBRARY_TRADE SafeContextException;
 	class CPP_SAFE_LIBRARY_TRADE SafeEvent;
+	template<typename GenericTypeOfCharacter> class SafeString;
 };

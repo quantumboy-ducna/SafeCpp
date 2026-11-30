@@ -2,7 +2,7 @@
 ///		Legal & Licensing Information
 /// </summary>
 /// <remarks>
-///		Required Notice: Copyright©2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
+///		Required Notice: Copyright © 2026, Nguyễn Anh Đức (workofduc@gmail.com). All Rights Reserved.
 ///
 ///		DUAL-LICENSING MODEL:
 ///		This software is dual-licensed to accommodate both open-source development and proprietary commercial use.
@@ -42,69 +42,69 @@ namespace Safe
 	{
 	public:
 		/// <summary>
-		///		C++ class: `SafeStringBuilder`.
+		///		C++ class: `Builder`.
 		/// </summary>
-		class SafeStringBuilder final : public SafeContextBase
+		class Builder final : public SafeContextBase
 		{
 		private:
 			std::basic_string<GenericTypeOfCharacter> composedData;
 
 		public:
 			/// <summary>
-			///		Constructor of `SafeStringBuilder`.
+			///		Constructor of `Builder`.
 			/// </summary>
-			explicit SafeStringBuilder();
+			explicit Builder();
 
 			/// <summary>
-			///		Constructor of `SafeStringBuilder`.
+			///		Constructor of `Builder`.
 			/// </summary>
 			/// <param name="primitiveString"></param>
-			explicit SafeStringBuilder(const std::basic_string<GenericTypeOfCharacter>& primitiveString);
+			explicit Builder(const std::basic_string<GenericTypeOfCharacter>& primitiveString);
 
 			/// <summary>
-			///		Constructor of `SafeStringBuilder`.
+			///		Constructor of `Builder`.
 			/// </summary>
 			/// <param name="string"></param>
-			explicit SafeStringBuilder(const SafeString<GenericTypeOfCharacter>& string);
+			explicit Builder(const SafeString<GenericTypeOfCharacter>& string);
 
 			/// <summary>
-			///		Copy constructor of `SafeStringBuilder`.
+			///		Copy constructor of `Builder`.
 			/// </summary>
 			/// <param name="other"></param>
-			SafeStringBuilder(const SafeStringBuilder& other);
+			Builder(const Builder& other);
 
 			/// <summary>
-			///		Move constructor of `SafeStringBuilder`.
+			///		Move constructor of `Builder`.
 			/// </summary>
 			/// <param name="primitiveString"></param>
-			explicit SafeStringBuilder(std::basic_string<GenericTypeOfCharacter>&& primitiveString);
+			explicit Builder(std::basic_string<GenericTypeOfCharacter>&& primitiveString);
 
 			/// <summary>
-			///		Move constructor of `SafeStringBuilder`.
+			///		Move constructor of `Builder`.
 			/// </summary>
 			/// <param name="other"></param>
-			SafeStringBuilder(SafeStringBuilder&& other) noexcept(false);
+			Builder(Builder&& other) noexcept(false);
 
 			/// <summary>
-			///		Destructor of `SafeStringBuilder`.
+			///		Destructor of `Builder`.
 			/// </summary>
-			virtual ~SafeStringBuilder() noexcept(false);
+			virtual ~Builder() noexcept(false);
 
 			/// <summary>
 			///		dynamic
 			///		operator=
 			/// </summary>
 			/// <param name="other"></param>
-			/// <returns>SafeStringBuilder&amp;</returns>
-			SafeStringBuilder& operator=(const SafeStringBuilder& other);
+			/// <returns>Builder&amp;</returns>
+			Builder& operator=(const Builder& other);
 
 			/// <summary>
 			///		dynamic
 			///		operator=
 			/// </summary>
 			/// <param name="other"></param>
-			/// <returns>SafeStringBuilder&amp;</returns>
-			SafeStringBuilder& operator=(SafeStringBuilder&& other) noexcept(false);
+			/// <returns>Builder&amp;</returns>
+			Builder& operator=(Builder&& other) noexcept(false);
 
 			/// <summary>
 			///		dynamic
@@ -113,7 +113,7 @@ namespace Safe
 			/// </summary>
 			/// <param name="other"></param>
 			/// <returns>bool</returns>
-			bool operator==(const SafeStringBuilder& other) const noexcept;
+			bool operator==(const Builder& other) const noexcept;
 
 			/// <summary>
 			///		dynamic
@@ -470,5 +470,5 @@ namespace Safe
 	/// 	C++ type name alias: `SafeStringBuilder`.
 	/// </summary>
 	///	<typeparam name="GenericTypeOfCharacter"></typeparam>
-	template<typename GenericTypeOfCharacter> using SafeStringBuilder = SafeString<GenericTypeOfCharacter>::SafeStringBuilder;
+	template<typename GenericTypeOfCharacter> using SafeStringBuilder = SafeString<GenericTypeOfCharacter>::Builder;
 };
