@@ -20,6 +20,7 @@
 #pragma once
 
 /** Inclusion(s) of C++ standard library header file(s).**/
+#include <algorithm>
 #include <initializer_list>
 #include <string>
 #include <type_traits>
@@ -87,7 +88,7 @@ namespace Safe
 		/// <summary>
 		///		Constructor of `SafeVector`.
 		/// </summary>
-		constexpr inline SafeVector() noexcept
+		inline SafeVector() noexcept : SafeContextBase()
 		{
 			this->composedData = std::vector<GenericTypeOfSafeContextDerivative>();
 		};
@@ -96,7 +97,7 @@ namespace Safe
 		///		Constructor of `SafeVector`.
 		/// </summary>
 		/// <param name="initialCapacity"></param>
-		constexpr inline SafeVector(const std::size_t& initialCapacity) noexcept
+		inline SafeVector(const std::size_t& initialCapacity) noexcept : SafeContextBase()
 		{
 			this->composedData = std::vector<GenericTypeOfSafeContextDerivative>();
 			(this->composedData).reserve(initialCapacity);
@@ -106,7 +107,7 @@ namespace Safe
 		///		Copy constructor of `SafeVector`.
 		/// </summary>
 		/// <param name="other"></param>
-		constexpr inline SafeVector(const SafeVector& other)
+		inline SafeVector(const SafeVector<GenericTypeOfSafeContextDerivative>& other) : SafeContextBase(static_cast<const SafeContextBase&>(other))
 		{
 			this->composedData = std::vector<GenericTypeOfSafeContextDerivative>(other.composedData);
 		};
@@ -115,7 +116,7 @@ namespace Safe
 		///		Move constructor of `SafeVector`.
 		/// </summary>
 		/// <param name="primitiveVector"></param>
-		constexpr inline SafeVector(std::vector<GenericTypeOfSafeContextDerivative>&& primitiveVector) noexcept
+		inline SafeVector(std::vector<GenericTypeOfSafeContextDerivative>&& primitiveVector) noexcept : SafeContextBase()
 		{
 			this->composedData = static_cast<std::vector<GenericTypeOfSafeContextDerivative>&&>(primitiveVector);
 		};
@@ -124,7 +125,7 @@ namespace Safe
 		///		Move constructor of `SafeVector`.
 		/// </summary>
 		/// <param name="other"></param>
-		constexpr inline SafeVector(SafeVector&& other) noexcept
+		inline SafeVector(SafeVector<GenericTypeOfSafeContextDerivative>&& other) noexcept : SafeContextBase(static_cast<SafeContextBase&&>(other))
 		{
 			this->composedData = static_cast<std::vector<GenericTypeOfSafeContextDerivative>&&>(other.composedData);
 		};
@@ -132,21 +133,20 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `SafeVector`.
 		/// </summary>
-		constexpr inline virtual ~SafeVector() noexcept(false) = default;
-
+		inline virtual ~SafeVector() noexcept(false) override = default;
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		operator=
 		/// </summary>
 		/// <param name="other"></param>
-		/// <returns>SafeVector&amp;</returns>
-		constexpr inline SafeVector& operator=(const SafeVector& other)
+		/// <returns>SafeVector&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
+		inline SafeVector<GenericTypeOfSafeContextDerivative>& operator=(const SafeVector<GenericTypeOfSafeContextDerivative>& other)
 		{
 			if (this != &other)
 			{
+				SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
 				this->composedData = std::vector<GenericTypeOfSafeContextDerivative>(other.composedData);
 			}
 
@@ -155,17 +155,17 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		noexcept
 		///		operator=
 		/// </summary>
 		/// <param name="other"></param>
-		/// <returns>SafeVector&amp;</returns>
-		constexpr inline SafeVector& operator=(SafeVector&& other) noexcept
+		/// <returns>SafeVector&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
+		inline SafeVector<GenericTypeOfSafeContextDerivative>& operator=(SafeVector<GenericTypeOfSafeContextDerivative>&& other) noexcept
 		{
-			if (this != &other)
+			if (this != &static_cast<const SafeVector<GenericTypeOfSafeContextDerivative>&>(other))
 			{
+				SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
 				this->composedData = static_cast<std::vector<GenericTypeOfSafeContextDerivative>&&>(other.composedData);
 			}
 
@@ -174,86 +174,101 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		operator==
 		/// </summary>
 		/// <param name="other"></param>
 		/// <returns>bool</returns>
-		constexpr inline bool operator==(const SafeVector& other) const
+		inline bool operator==(const SafeVector<GenericTypeOfSafeContextDerivative>& other) const
 		{
 			return (this->composedData == other.composedData);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		operator[]
 		/// </summary>
 		/// <param name="index"></param>
 		/// <returns>GenericTypeOfSafeContextDerivative</returns>
-		constexpr inline const GenericTypeOfSafeContextDerivative operator[](const std::size_t& index) const
+		inline const GenericTypeOfSafeContextDerivative operator[](const std::size_t& index) const
 		{
 			return (this->composedData).at(index);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inlne
 		///		noexcept
 		/// </summary>
 		/// <returns>size_t</returns>
-		constexpr inline std::size_t size() const noexcept
+		inline std::size_t size() const noexcept
 		{
 			return (this->composedData).size();
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		noexcept
 		/// </summary>
 		/// <returns>size_t</returns>
-		constexpr inline std::size_t maxSize() const noexcept
+		inline std::size_t maxSize() const noexcept
 		{
 			return (this->composedData).max_size();
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
 		/// <returns>GenericTypeOfSafeContextDerivative</returns>
-		constexpr inline const GenericTypeOfSafeContextDerivative at(const std::size_t& index) const
+		inline const GenericTypeOfSafeContextDerivative at(const std::size_t& index) const
 		{
 			return (this->composedData).at(index);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		noexcept
 		/// </summary>
 		/// <returns>bool</returns>
-		constexpr inline bool empty() const noexcept
+		inline bool empty() const noexcept
 		{
 			return ((this->composedData).empty() == true);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
+		///		inline
+		/// </summary>
+		/// <param name="element"></param>
+		/// <returns>size_t</returns>
+		inline std::size_t find(const GenericTypeOfSafeContextDerivative& element) const
+		{
+			return (std::find<std::vector<GenericTypeOfSafeContextDerivative>::const_iterator,GenericTypeOfSafeContextDerivative>((this->composedData).begin(),(this->composedData).end(),element) - (this->composedData).begin());
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="element"></param>
+		/// <returns>bool</returns>
+		inline bool contains(const GenericTypeOfSafeContextDerivative& element) const
+		{
+			return (std::find<std::vector<GenericTypeOfSafeContextDerivative>::const_iterator,GenericTypeOfSafeContextDerivative>((this->composedData).begin(),(this->composedData).end(),element) != (this->composedData).end());
+		};
+
+		/// <summary>
+		///		dynamic
 		///		inline
 		/// </summary>
 		/// <param name="element"></param>
 		/// <returns>void</returns>
-		constexpr inline void pushBack(const GenericTypeOfSafeContextDerivative& element)
+		inline void pushBack(const GenericTypeOfSafeContextDerivative& element)
 		{
 			(this->composedData).push_back(element);
 		};
@@ -265,7 +280,6 @@ namespace Safe
 		/// <param name="index"></param>
 		/// <param name="element"></param>
 		/// <returns>void</returns>
-		/// <exception cref="SafeContextException"/>
 		inline void insert(const std::size_t& index,const GenericTypeOfSafeContextDerivative& element)
 		{
 			if (index > (this->composedData).size())
@@ -280,14 +294,12 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
 		/// <param name="initializerList"></param>
 		/// <returns>void</returns>
-		/// <exception cref="SafeContextException"/>
-		constexpr inline void insert(const std::size_t& index,const std::initializer_list<GenericTypeOfSafeContextDerivative>& initializerList)
+		inline void insert(const std::size_t& index,const std::initializer_list<GenericTypeOfSafeContextDerivative>& initializerList)
 		{
 			if (index > (this->composedData).size())
 			{
@@ -301,14 +313,12 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
 		/// <param name="primitiveVector"></param>
 		/// <returns>void</returns>
-		/// <exception cref="SafeContextException"/>
-		constexpr inline void insert(const std::size_t& index,const std::vector<GenericTypeOfSafeContextDerivative>& primitiveVector)
+		inline void insert(const std::size_t& index,const std::vector<GenericTypeOfSafeContextDerivative>& primitiveVector)
 		{
 			if (index > (this->composedData).size())
 			{
@@ -322,14 +332,13 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
 		/// <param name="other"></param>
 		/// <returns>void</returns>
 		/// <exception cref="SafeContextException"/>
-		constexpr inline void insert(const std::size_t& index,const SafeVector& other)
+		inline void insert(const std::size_t& index,const SafeVector<GenericTypeOfSafeContextDerivative>& other)
 		{
 			if (index > (this->composedData).size())
 			{
@@ -347,49 +356,45 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="count"></param>
 		/// <param name="element"></param>
 		/// <returns>void</returns>
-		constexpr inline void assign(const std::size_t& count,const GenericTypeOfSafeContextDerivative& element)
+		inline void assign(const std::size_t& count,const GenericTypeOfSafeContextDerivative& element)
 		{
 			(this->composedData).assign(count,element);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="initializerList"></param>
 		/// <returns>void</returns>
-		constexpr inline void assign(const std::initializer_list<GenericTypeOfSafeContextDerivative>& initializerList)
+		inline void assign(const std::initializer_list<GenericTypeOfSafeContextDerivative>& initializerList)
 		{
 			(this->composedData).assign(initializerList);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="primitiveVector"></param>
 		/// <returns>void</returns>
-		constexpr inline void assign(const std::vector<GenericTypeOfSafeContextDerivative>& primitiveVector)
+		inline void assign(const std::vector<GenericTypeOfSafeContextDerivative>& primitiveVector)
 		{
 			(this->composedData).assign(primitiveVector.begin(),primitiveVector.end());
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="other"></param>
 		/// <returns>void</returns>
-		constexpr inline void assign(const SafeVector& other)
+		inline void assign(const SafeVector<GenericTypeOfSafeContextDerivative>& other)
 		{
 			if (this != &other)
 			{
@@ -399,14 +404,13 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
 		/// <param name="inspector"></param>
 		/// <returns>void</returns>
 		/// <exception cref="SafeContextException"/>
-		constexpr inline void inspectElement(const std::size_t& index,const ElementInspector& inspector) const
+		inline void inspectElement(const std::size_t& index,const ElementInspector& inspector) const
 		{
 			if (index >= (this->composedData).size())
 			{
@@ -424,14 +428,13 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
 		/// <param name="mutator"></param>
 		/// <returns>void</returns>
 		/// <exception cref="SafeContextException"/>
-		constexpr inline void mutateElement(const std::size_t& index,const ElementMutator& mutator)
+		inline void mutateElement(const std::size_t& index,const ElementMutator& mutator)
 		{
 			if (index >= (this->composedData).size())
 			{
@@ -449,13 +452,11 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="index"></param>
 		/// <returns>void</returns>
-		/// <exception cref="SafeContextException"/>
-		constexpr inline void erase(const std::size_t& index)
+		inline void erase(const std::size_t& index)
 		{
 			if (index >= (this->composedData).size())
 			{
@@ -469,14 +470,13 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="startingIndex"></param>
 		/// <param name="endingIndex"></param>
 		/// <returns>void</returns>
 		/// <exception cref="SafeContextException"/>
-		constexpr inline void erase(const std::size_t& startingIndex,const std::size_t& endingIndex)
+		inline void erase(const std::size_t& startingIndex,const std::size_t& endingIndex)
 		{
 			if ((startingIndex > endingIndex) || (startingIndex > (this->composedData).size()) || (endingIndex > (this->composedData).size()))
 			{
@@ -490,60 +490,55 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="newCapacity"></param>
 		/// <returns>void</returns>
-		constexpr inline void reserve(const std::size_t& newCapacity)
+		inline void reserve(const std::size_t& newCapacity)
 		{
 			(this->composedData).reserve(newCapacity);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		noexcept
 		/// </summary>
 		/// <returns>void</returns>
-		constexpr inline void clear() noexcept
+		inline void clear() noexcept
 		{
 			(this->composedData).clear();
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <param name="newSize"></param>
 		/// <returns>void</returns>
-		constexpr inline void resize(const std::size_t& newSize)
+		inline void resize(const std::size_t& newSize)
 		{
 			(this->composedData).resize(newSize);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		///		noexcept
 		/// </summary>
 		/// <param name="other"></param>
 		/// <returns>void</returns>
-		constexpr inline void swap(SafeVector& other) noexcept
+		inline void swap(SafeVector<GenericTypeOfSafeContextDerivative>& other) noexcept
 		{
 			(this->composedData).swap(other.composedData);
 		};
 
 		/// <summary>
 		///		dynamic
-		///		constexpr
 		///		inline
 		/// </summary>
 		/// <returns>void</returns>
-		constexpr inline void shrinkToFit()
+		inline void shrinkToFit()
 		{
 			(this->composedData).shrink_to_fit();
 		};
