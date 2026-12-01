@@ -25,6 +25,7 @@
 /** Inclusion(s) of project's C++ header file(s).**/
 #include "SafeContextBase.h"
 #include "SafeContextException.h"
+#include "SafeNamespace.h"
 #include "SafeString.h"
 
 /** Inclusion(s) of the standard C++ namespace(s).**/
@@ -391,7 +392,6 @@ namespace Safe
 	{
 		return basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length);
 	};
-
 
 	template class CPP_SAFE_LIBRARY_TRADE SafeString<char>;
 	template class CPP_SAFE_LIBRARY_TRADE SafeString<signed char>;
