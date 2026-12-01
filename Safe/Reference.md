@@ -34,7 +34,7 @@ The library consists of a namespace called `Safe`. Namespace `Safe` offers sever
 
 - [SafeContextBase](#safecontextbase) — the base type for managed instances; any type that inherits this class will be managed by `Safe` runtime library and doesn't manage memory manually.
 - [SafeContextBase::MemoryManager](#safecontextbasememorymanager) — internal type; a class that manages memory for `Safe` runtime library and is only provided with a forward declaration.
-- [SafeContextBase::MemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;](#safecontextbasesafememorychunkgenerictypeofsafecontextderivative) — a class template that represents a static-sized array with arena allocation.
+- [SafeContextBase::MemoryChunk&lt;GenericTypeOfSafeContextDerivative&gt;](#safecontextbasememorychunkgenerictypeofsafecontextderivative) — a class template that represents a static-sized array with arena allocation.
 - [SafeVector&lt;GenericTypeOfSafeContextDerivative&gt;](#safevectorgenerictypeofsafecontextderivative) — a class template that represents a dynamic-sized array with arena allocation, wraps `std::vector` but drops all potential undefined behaviors.
 - [SafeFunction](#safefunction) - a functional class that is managed and essentially wraps `std::function`.
 - [SafeEvent](#safeevent) - an event class that provides event-driven mechanisms under the safe context.
