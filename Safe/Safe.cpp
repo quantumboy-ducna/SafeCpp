@@ -556,7 +556,7 @@ int main()
 	return 0;
 };*/
 
-class UnsafeObject
+/*class UnsafeObject
 {
 
 };
@@ -564,7 +564,7 @@ class UnsafeObject
 class SafeObject final : public Safe::SafeContextBase
 {
 
-};
+};*/
 
 
 /*int main()
