@@ -22,12 +22,10 @@
 					<Add option="-std=c++20" />
 					<Add option="-gdwarf" />
 					<Add option="-Og" />
+					<Add option="-DCPP_SAFE_STATICALLY_LINKED_LIBRARY_EXPORT" />
 				</Compiler>
 				<Linker>
 					<Add option="-m64" />
-					<Add option="-static-libstdc++" />
-					<Add option="-static-libgcc" />
-					<Add option="-static" />
 					<LinkerExe value="CppCompiler" />
 				</Linker>
 				<MakeCommands>
@@ -53,14 +51,11 @@
 					<Add option="-fomit-frame-pointer" />
 					<Add option="-O3" />
 					<Add option="-std=c++20" />
+					<Add option="-DNDEBUG" />
 					<Add option="-DCPP_SAFE_STATICALLY_LINKED_LIBRARY_EXPORT" />
 				</Compiler>
 				<Linker>
 					<Add option="-m64" />
-					<Add option="-O3" />
-					<Add option="-static-libstdc++" />
-					<Add option="-static-libgcc" />
-					<Add option="-static" />
 					<LinkerExe value="CppCompiler" />
 				</Linker>
 			</Target>
@@ -100,11 +95,11 @@
 					<Add option="-fomit-frame-pointer" />
 					<Add option="-O3" />
 					<Add option="-std=c++20" />
+					<Add option="-DNDEBUG" />
 					<Add option="-DCPP_SAFE_DYNAMICALLY_LINKED_LIBRARY_EXPORT" />
 				</Compiler>
 				<Linker>
 					<Add option="-m64" />
-					<Add option="-O3" />
 					<LinkerExe value="CppCompiler" />
 				</Linker>
 			</Target>
@@ -114,12 +109,9 @@
 			<Add option="-fsanitize=undefined-trap -fsanitize-undefined-trap-on-error" />
 			<Add option="-m64" />
 			<Add option="-std=c++20" />
-			<Add option="-DCPP_SAFE_STATICALLY_LINKED_LIBRARY_EXPORT" />
 		</Compiler>
 		<Linker>
 			<Add option="-m64" />
-			<Add option="-static-libstdc++" />
-			<Add option="-static-libgcc" />
 		</Linker>
 		<Unit filename="Safe.cpp" />
 		<Unit filename="Safe.h" />
@@ -131,13 +123,13 @@
 		<Unit filename="SafeEvent.h" />
 		<Unit filename="SafeFunction.cpp" />
 		<Unit filename="SafeFunction.h" />
-		<Unit filename="SafeMemoryChunk.cpp" />
 		<Unit filename="SafeMemoryChunk.h" />
 		<Unit filename="SafeNamespace.h" />
 		<Unit filename="SafeString.cpp" />
 		<Unit filename="SafeString.h" />
 		<Unit filename="SafeTrade.cpp" />
 		<Unit filename="SafeTrade.h" />
+		<Unit filename="SafeVector.h" />
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>
