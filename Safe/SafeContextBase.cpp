@@ -30,12 +30,17 @@
 /** Inclusion(s) of project's C++ header file(s).**/
 #include "SafeContextBase.h"
 #include "SafeContextException.h"
+#include "SafeTrade.h"
 
 /** Inclusion(s) of the standard C++ namespace(s).**/
 using namespace std;
 
 
 /** Main code.**/
+
+#ifdef WINDOWS_VISUAL_CPP
+#pragma warning(disable : 26110)
+#endif
 
 namespace Safe
 {
@@ -54,14 +59,6 @@ namespace Safe
 		vector<SafeContextBase*> recycledInstancePointers;
 		recursive_mutex memoryTrackerSynchronizationGuard;
 		mutex memoryRecyclerSynchronizationGuard;
-
-
-		/// <summary>
-		///		dynamic
-		///		noexcept
-		/// </summary>
-		/// <returns>void</returns>
-		void shutdown() noexcept;
 
 	public:
 		/// <summary>
@@ -240,9 +237,8 @@ namespace Safe
 		/// <summary>
 		///		dynamic
 		/// </summary>
-		/// <param name="pointerInDangerZone"></param>
 		/// <returns>void</returns>
-		void forceShutdown(const SafeContextBase* pointerInDangerZone);
+		void shutdown();
 	};
 
 
@@ -308,9 +304,7 @@ namespace Safe
 			}
 			catch (const SafeContextException&)
 			{
-				MemoryManager::StaticMemoryManagerReference.forceShutdown(this);
-
-				throw SafeContextException("The destructor of `SafeContextBase` is invoked manually on a polymorphic instance of type `SafeContextBase` which isn't managed or tracked!");
+				throw SafeContextException("Access violation! The destructor of `SafeContextBase` is invoked manually on a polymorphic instance of type `SafeContextBase` which isn't managed or tracked.");
 			}
 		}
 	};
@@ -323,7 +317,7 @@ namespace Safe
 	SafeContextBase::MemoryManager& SafeContextBase::MemoryManager::StaticMemoryManagerReference = SafeContextBase::MemoryManager::initializeStaticMemoryManager();
 
 
-	void SafeContextBase::MemoryManager::shutdown() noexcept
+	void SafeContextBase::MemoryManager::shutdown()
 	{
 		size_t i = 0;
 		
@@ -346,7 +340,6 @@ namespace Safe
 					else
 					{
 						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-						//(this->trackedInstancePointerQueue).pop_front();
 					}
 				}
 
@@ -368,7 +361,6 @@ namespace Safe
 					else
 					{
 						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-						//(this->trackedInstancePointerQueue).pop_front();
 					}
 				}
 
@@ -583,7 +575,6 @@ namespace Safe
 	{
 		bool existence = false;
 		size_t i = 0;
-		size_t j = 0;
 
 		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
@@ -681,64 +672,6 @@ namespace Safe
 		}
 
 		return result;
-	};
-
-	void SafeContextBase::MemoryManager::forceShutdown(const SafeContextBase* pointerInDangerZone)
-	{
-		size_t i = 0;
-		
-		if (SafeContextBase::MemoryManager::Multithreading == true)
-		{
-			lock_guard<mutex> shutdownLock(ShutdownGuard);
-
-			while (true)
-			{
-				SafeContextBase* currentInstancePointer = nullptr;
-
-				if (currentInstancePointer == nullptr)
-				{
-					lock_guard<recursive_mutex> trackerLock(this->memoryTrackerSynchronizationGuard);
-
-					if ((this->trackedInstancePointerQueue).empty() == true)
-					{
-						break;
-					}
-					else
-					{
-						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-					}
-				}
-
-				if (currentInstancePointer != pointerInDangerZone)
-				{
-					::delete currentInstancePointer;
-				}
-			}
-		}
-		else
-		{
-			while (true)
-			{
-				SafeContextBase* currentInstancePointer = nullptr;
-
-				if (currentInstancePointer == nullptr)
-				{
-					if ((this->trackedInstancePointerQueue).empty() == true)
-					{
-						break;
-					}
-					else
-					{
-						currentInstancePointer = (this->trackedInstancePointerQueue).front();
-					}
-				}
-
-				if (currentInstancePointer != pointerInDangerZone)
-				{
-					::delete currentInstancePointer;
-				}
-			}
-		}
 	};
 
 	void* SafeContextBase::operator new(size_t memorySize)

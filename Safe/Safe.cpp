@@ -219,7 +219,7 @@ int main()
 	_CrtSetReportMode(_CRT_WARN,_CRTDBG_MODE_DEBUG);
 #endif
 
-	Safe::SafeContextBase::SafeMemoryChunk<Example>& chunkReference = Safe::SafeContextBase::createDerivedChunkOnMemoryHeap<Example>(10);
+	Safe::SafeMemoryChunk<Example>& chunkReference = Safe::SafeContextBase::createDerivedChunkOnMemoryHeap<Example>(10);
 	(chunkReference[9]).setID(100);
 	cout << (chunkReference[9]).getID() << endl;
 	chunkReference.dispose();
@@ -444,6 +444,8 @@ int main()
 		cout << "Event A: " << eventPointerA->getNumber() << endl;
 		cout << "Event B: " << eventPointerB->getNumber() << endl;
 	}
+
+	return 0;
 };*/
 
 /*#ifdef WINDOWS_VISUAL_CPP
@@ -558,12 +560,14 @@ int main()
 
 /*class UnsafeObject
 {
-
+public:
+	inline ~UnsafeObject() noexcept = default;
 };
 
 class SafeObject final : public Safe::SafeContextBase
 {
-
+public:
+	inline virtual ~SafeObject() noexcept(false) = default;
 };*/
 
 

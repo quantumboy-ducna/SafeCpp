@@ -748,6 +748,7 @@
     <ClInclude Include="SafeNamespace.h" />
     <ClInclude Include="SafeString.h" />
     <ClInclude Include="SafeTrade.h" />
+    <ClInclude Include="SafeVector.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Safe.cpp" />

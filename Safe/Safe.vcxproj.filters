@@ -62,9 +62,6 @@
     <ClCompile Include="SafeEvent.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="SafeMemoryChunk.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="SafeFunction.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
