@@ -109,9 +109,11 @@
 			<Add option="-fsanitize=undefined-trap -fsanitize-undefined-trap-on-error" />
 			<Add option="-m64" />
 			<Add option="-std=c++20" />
+			<Add option="-pthread" />
 		</Compiler>
 		<Linker>
 			<Add option="-m64" />
+			<Add option="-pthread" />
 		</Linker>
 		<Unit filename="Safe.cpp" />
 		<Unit filename="Safe.h" />
