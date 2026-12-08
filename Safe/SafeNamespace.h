@@ -60,4 +60,5 @@ namespace Safe
 	class CPP_SAFE_LIBRARY_TRADE SafeContextException;
 	class CPP_SAFE_LIBRARY_TRADE SafeEvent;
 	template<typename GenericTypeOfCharacter> class SafeString;
+	template<typename GenericTypeOfSafeContextDerivative> class SafeVector;
 };

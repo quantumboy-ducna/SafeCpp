@@ -116,7 +116,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder& SafeString<GenericTypeOfCharacter>::Builder::operator=(const Builder& other)
 	{
-		if (this != &other)
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
 			this->composedData = basic_string<GenericTypeOfCharacter>(other.composedData);
@@ -127,7 +127,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder& SafeString<GenericTypeOfCharacter>::Builder::operator=(Builder&& other) noexcept(false)
 	{
-		if (this != &static_cast<const Builder&>(other))
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
 			this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(other.composedData);
@@ -237,7 +237,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(const SafeString<GenericTypeOfCharacter>& other)
 	{
-		if (this != &static_cast<const SafeString<GenericTypeOfCharacter>&>(other))
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<const SafeString<GenericTypeOfCharacter>&>(other));
 			this->length = other.length;
@@ -249,7 +249,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(SafeString<GenericTypeOfCharacter>&& other) noexcept(false)
 	{
-		if (this != &static_cast<const SafeString<GenericTypeOfCharacter>&>(other))
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<SafeString<GenericTypeOfCharacter>&&>(other));
 			this->length = static_cast<size_t&&>(other.length);

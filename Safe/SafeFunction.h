@@ -141,7 +141,7 @@ namespace Safe
 		/// <returns>SafeFunction&lt;GenericTypeOfReturn,GenericTypesOfArguments...&gt;&amp;</returns>
 		inline SafeFunction<GenericTypeOfReturn(GenericTypesOfArguments...)>& operator=(const SafeFunction<GenericTypeOfReturn(GenericTypesOfArguments...)>& other)
 		{
-			if (this != &other)
+			if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 			{
 				SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
 				this->composedData = other.composedData;
@@ -160,7 +160,7 @@ namespace Safe
 		/// <returns>SafeFunction&lt;GenericTypeOfReturn,GenericTypesOfArguments...&gt;&amp;</returns>
 		inline SafeFunction<GenericTypeOfReturn(GenericTypesOfArguments...)>& operator=(SafeFunction<GenericTypeOfReturn(GenericTypesOfArguments...)>&& other) noexcept(false)
 		{
-			if (this != &static_cast<const SafeFunction<GenericTypeOfReturn(GenericTypesOfArguments...)>&>(other))
+			if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 			{
 				SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
 				this->composedData = static_cast<std::function<GenericTypeOfReturn(GenericTypesOfArguments...)>&&>(other.composedData);

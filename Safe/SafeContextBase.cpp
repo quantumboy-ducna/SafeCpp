@@ -694,7 +694,22 @@ namespace Safe
 		::operator delete[](memoryArrayPointer);
 	};
 
-	SafeContextBase* SafeContextBase::operator&() noexcept
+	SafeContextBase* SafeContextBase::operator&() & noexcept
+	{
+		return this;
+	};
+
+	const SafeContextBase* SafeContextBase::operator&() const& noexcept
+	{
+		return this;
+	};
+
+	SafeContextBase* SafeContextBase::operator&() && noexcept
+	{
+		return this;
+	};
+
+	const SafeContextBase* SafeContextBase::operator&() const&& noexcept
 	{
 		return this;
 	};
@@ -764,6 +779,11 @@ namespace Safe
 	void SafeContextBase::enableMultithreadedMode() noexcept
 	{
 		SafeContextBase::MemoryManager::Multithreading = true;
+	};
+
+	bool SafeContextBase::checkReferenceQuality(const SafeContextBase& first,const SafeContextBase& second) noexcept
+	{
+		return (&first == &second);
 	};
 
 	void SafeContextBase::recycle(SafeContextBase& instanceReference)

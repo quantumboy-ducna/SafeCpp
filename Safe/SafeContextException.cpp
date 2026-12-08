@@ -58,16 +58,22 @@ namespace Safe
 
 	SafeContextException& SafeContextException::operator=(const SafeContextException& other)
 	{
-		SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
-		this->message = string(other.message);
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		{
+			SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
+			this->message = string(other.message);
+		}
 
 		return *this;
 	};
 
 	SafeContextException& SafeContextException::operator=(SafeContextException&& other) noexcept
 	{
-		SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
-		this->message = move(other.message);
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		{
+			SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
+			this->message = move(other.message);
+		}
 
 		return *this;
 	};

@@ -144,7 +144,37 @@ namespace Safe
 		///		operator&amp;
 		/// </summary>
 		/// <returns>SafeContextBase*</returns>
-		virtual SafeContextBase* operator&() noexcept final;
+		virtual SafeContextBase* operator&() & noexcept final;
+
+		/// <summary>
+		///		dynamic
+		///		virtual
+		///		noexcept
+		///		final
+		///		operator&amp;
+		/// </summary>
+		/// <returns>SafeContextBase*</returns>
+		virtual const SafeContextBase* operator&() const& noexcept final;
+
+		/// <summary>
+		///		dynamic
+		///		virtual
+		///		noexcept
+		///		final
+		///		operator&amp;
+		/// </summary>
+		/// <returns>SafeContextBase*</returns>
+		virtual SafeContextBase* operator&() && noexcept final;
+
+		/// <summary>
+		///		dynamic
+		///		virtual
+		///		noexcept
+		///		final
+		///		operator&amp;
+		/// </summary>
+		/// <returns>SafeContextBase*</returns>
+		virtual const SafeContextBase* operator&() const&& noexcept final;
 
 	protected:
 		/// <summary>
@@ -259,6 +289,15 @@ namespace Safe
 
 		/// <summary>
 		///		static
+		///		noexcept
+		/// </summary>
+		/// <param name="first"></param>
+		/// <param name="second"></param>
+		/// <returns>bool</returns>
+		static bool checkReferenceQuality(const SafeContextBase& first,const SafeContextBase& second) noexcept;
+
+		/// <summary>
+		///		static
 		/// </summary>
 		/// <param name="instanceReference"></param>
 		/// <returns>void</returns>
@@ -274,10 +313,11 @@ namespace Safe
 		/// <summary>
 		///		static
 		///		inline
+		///		noexcept
 		/// </summary>
 		/// <typeparam name="GenericTypeOfSafeContextDerivative"></typeparam>
 		/// <returns>GenericTypeOfSafeContext&amp;</returns>
-		template<typename GenericTypeOfSafeContextDerivative> static inline GenericTypeOfSafeContextDerivative& repurpose()
+		template<typename GenericTypeOfSafeContextDerivative> static inline GenericTypeOfSafeContextDerivative& repurpose() noexcept
 		{
 			static_assert((std::is_base_of<SafeContextBase,GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type inherited from `SafeContextBase`!");
 			static_assert((std::is_default_constructible<GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type having a default constructor!");
