@@ -144,6 +144,16 @@ private:
 ```
 Overload of `operator delete[]()`. It deallocates a memory array whose pointer provided by argument `memoryArrayPointer`.
 
+- `operator&()`
+```c++
+private:
+	virtual SafeContextBase* operator&() & noexcept final;
+	virtual const SafeContextBase* operator&() const& noexcept final;
+	virtual SafeContextBase* operator&() && noexcept final;
+	virtual const SafeContextBase* operator&() const&& noexcept final;
+```
+4 overloads of `operator&()`. They return the memory address of the current instance.
+
 - `operator=(const SafeContextBase& other)`
 ```c++
 protected:
@@ -249,6 +259,13 @@ public:
 ```
 This method enables multi-threaded mode for the safe context. Once enabled, it can't be reverted to single-threaded mode. `SafeMemoryManager` will then be guarded by synchronization primitives to ensure thread-safety.
 
+- `checkReferenceQuality(const SafeContextBase& first,const SafeContextBase& second)`
+```c++
+public:
+	static bool checkReferenceQuality(const SafeContextBase& first,const SafeContextBase& second) noexcept;
+```
+This method checks for reference equality between 2 polymorphic instances of `SafeContextBase`.
+
 - `recycle(SafeContextBase& instanceReference)`
 ```c++
 public:
@@ -266,16 +283,16 @@ This method recycles a polymorphic instance of type `SafeContextBase` provided b
 - `repurpose()`
 ```c++
 public:
-	template<typename GenericTypeOfSafeContextDerivative> static inline GenericTypeOfSafeContextDerivative& repurpose();
+	template<typename GenericTypeOfSafeContextDerivative> static inline GenericTypeOfSafeContextDerivative& repurpose() noexcept;
 ```
-This method template repurposes an instance of type `GenericTypeOfSafeContextDerivative` that has been recycled. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`. If no instance of such type has been recycled, it will construct an instance of `GenericTypeOfSafeContextDerivative` by the default constructor instead.
+This method template repurposes an instance of type `GenericTypeOfSafeContextDerivative` that has been recycled. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`, having a default constructor that doesn't throw exception(s). It will reconstruct the instance of `GenericTypeOfSafeContextDerivative` by the default constructor. If no instance of such type has been recycled, it will create a new instance instead.
 
 - `createDerivedChunkOnMemoryHeap(const std::size_t& chunkCardinality)`
 ```c++
 public:
 	template<typename GenericTypeOfSafeContextDerivative> static inline MemoryChunk<GenericTypeOfSafeContextDerivative>& createDerivedChunkOnMemoryHeap(const std::size_t& chunkCardinality);
 ```
-This method template acts as a helper to create a memory chunk of instances of `GenericTypeOfSafeContextDerivative` whose cardinality is provided by argument `chunkCardinality`. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`. 
+This method template acts as a helper to create a memory chunk of instances of `GenericTypeOfSafeContextDerivative` whose cardinality is provided by argument `chunkCardinality`. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`, having default, copy, move constructors and copy, move assignment operators. 
 
 - `getMemorySize()`
 ```c++
@@ -326,7 +343,7 @@ template<typename GenericTypeOfSafeContextDerivative> class SafeContextBase::Mem
 
 ##### Description
 
-Declared and defined in `SafeMemoryChunk.h`. A specialized class template for bulk allocation. This class template inherits `SafeContextBase` and manages multiple instance(s) of type `GenericTypeOfSafeContextDerivative` on a continguous block of memory. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`.
+Declared and defined in `SafeMemoryChunk.h`. A specialized class template for bulk allocation. This class template inherits `SafeContextBase` and manages multiple instance(s) of type `GenericTypeOfSafeContextDerivative` on a continguous block of memory. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`, having default, copy, move constructors and copy, move assignment operators.
 
 
 ##### Member Types
@@ -479,7 +496,7 @@ template<typename GenericTypeOfSafeContextDerivative> class SafeVector;
 
 ##### Description
 
-Declared and defined in `SafeVector.h`. A specialized class template for bulk allocation that wraps the functionalities of `std::vector`, inherits `SafeContextBase` and manages multiple instance(s) of type `GenericTypeOfSafeContextDerivative` on a continguous block of memory. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`.
+Declared and defined in `SafeVector.h`. A specialized class template for bulk allocation that wraps the functionalities of `std::vector`, inherits `SafeContextBase` and manages multiple instance(s) of type `GenericTypeOfSafeContextDerivative` on a continguous block of memory. `GenericTypeOfSafeContextDerivative` must be a type that inherits `SafeContextBase`, having default, copy, move constructors and copy, move assignment operators.
 
 
 ##### Member Types
@@ -1115,7 +1132,7 @@ template<typename GenericTypeOfCharacter> class SafeString;
 
 ##### Description
 
-Declared and defined in `SafeString.h`. An immutable string class template that inherits `SafeContextBase`.
+Declared and defined in `SafeString.h`. An immutable string class template that inherits `SafeContextBase`. All explicit instantiations have been made for `char`, `signed char`, `unsigned char`, `wchar_t`, `char8_t`, `char16_t`, `char32_t`.
 
 
 ##### Member Types

@@ -14,6 +14,8 @@
 	- If using the dynamic library version of `Safe` on Windows, select `/MDd` for Debug mode or `/MD` for Release mode.
 	- If using the static library version of `Safe` on Windows, select `/MTd` for Debug mode or `/MT` for Release mode.
 
+> [!NOTE]
+Static linking can have issues with cross-boundary. Dynamic linking should be used when it's intended to cross boundaries.
 	
 ### Basic Usage
 
@@ -96,7 +98,7 @@ int main()
 {
 	Example instance = Example();
 	Example* pointer = ::new Example();
-	// No need to manual deallocation. Do not call `::delete` on managed instances. Use `Safe::SafeContextBase::recycle(...)` or the provided deallocation helpers when you need to return memory to the system.
+	// No need to manual deallocation. Do not call `::delete` on managed instances. Use `Safe::SafeContextBase::recycle(...)` or the provided deallocation helpers when you need to return memory to the runtime engine.
 };
 ```
 
@@ -237,8 +239,10 @@ int main()
 - Trying to operate in multi-threaded schemes without first enabling multi-threaded mode by `enableMultithreadedMode()` is an undefined behavior.
 - If a polymorphic instance of `SafeContextBase` is allocated on memory stack, unlike the default allocation on memory heap, it shouldn't be used with reference(s) and pointer(s) as the reference(s) and the pointer(s) can potentially exist longer than the instance, and this leads to undefined behaviors. Pointer(s) and especially reference(s) in C++ behave as alias and it doesn't have any mechanism to stop them from referencing deallocated instances on memory stack. Always use reference(s) and pointer(s) with instance(s) allocated on heap-based memory, and use instance(s) allocated on stack-based memory as value type(s).
 - If a polymorphic instance of `SafeContextBase` is allocated on memory heap and the respective destructor is manually invoked on it, its memory must also be deallocated manually with `::operator delete()` or else the memory will leak. Trying to invoke destructor(s) twice consecutively on instance(s) allocated on memory stack will throw exception(s) and terminate the program (i.e panic).
-- `Safe::SafeContextBase::recycle` can be used to recycle and repurpose safe instance(s) on memory stack. However, if any instance is out-of-scope, it won't be tracked by `Safe` and thus, trying to repurpose it will throw exception(s) and terminate the program (i.e panic).
-- The `Safe` library has several special effects that can only be founded if developed with the Visual C++ compiler, especially the compile-time behaviors.
+- `Safe::SafeContextBase::recycle` can be used to recycle and repurpose safe instance(s) on memory stack. However, if any instance is out-of-scope, it won't be tracked by `Safe` and thus, trying to repurpose it will either create a new instance or throw exception(s) and terminate the program (i.e panic).
+- The `Safe` library has several special effects that can only be founded if developed with the Visual C++ compiler, especially the compile-time behaviors. One notable effect is `::delete`. Despite being the same codebase, using `::delete` to manually deallocate stack or heap memory with Visual C++ would result in a fatal compilation error, but this doesn't hold for GCC & Clang as they allow `::delete` to access heap memory. However, the behaviors are still solid as double deletion, double destruction always lead to program termination & panic.
+- There are several issues with the deallocation statements inside `Safe`. One is that `::delete` can create dangling pointers in GCC and Clang by early deallocation. Secondly, declaring custom `operator delete()` as public in derivative classes/structures is unsafe because it allows early deallocation with `delete`. Overall, all deallocation statements involving `delete`, `::delete`, `operator delete()` and `::operator delete()` are partially unsafe.
+- Using safe types as the template arguments of `std` generic types is not always correct because `std` types manage memory differently from `Safe`. For instance, `std::vector<SafeContextBase>` can create dangling reference(s) if its internal buffer is reallocated.
 
 ```c++
 Example* chunkPointer = static_cast<Example*>(::operator new(sizeof(Example) * cardinality));
@@ -254,14 +258,14 @@ for (i = 0;i < cardinality;i++)
 - Another issue is casting. C++ cast operators such as `static_cast`, `const_cast` and especially `reinterpret_cast` can produce very unsafe conversions. For example:
 
 ```c++
-Example* pointer = ::new Example();
-void* pointer = reinterpret_cast<void*>(pointer);
+Example* examplePointer = ::new Example();
+void* pointer = reinterpret_cast<void*>(examplePointer);
 ::operator delete(pointer); //This is very dangerous
 ```
 
 - Finally, out-of-memory conditions must be handled by the application. Large managed instances should be recycled and repurposed when they are no longer needed; the same applies to chunks. Unlike Rust where the ownership system exists, the valid references or pointers to recycled instances will potentially be meaningless and can unexpectedly modify the repurposed instances.
 
-- All of these issues are considered "unsafe". Contexts that only use managed types are the intended safe usage. I will continue working to address these limitations to enhance the safety of the safe context.
+- All of these issues are considered "unsafe". Contexts that only use managed types are the intended safe usage. I will continue working to address these limitations to enhance the safety of the safe context by exploiting more from the C++ standard.
 
 
 ### Thread-safety
