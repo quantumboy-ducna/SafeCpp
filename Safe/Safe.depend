@@ -47,7 +47,7 @@
 1771166506 source:f:\programming projects\c++ projects\visual studio projects\safe\safe\safetrade.cpp
 	"SafeTrade.h"
 
-1792140094 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextBase.cpp
+1797082635 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextBase.cpp
 	<algorithm>
 	<atomic>
 	<cstdarg>
@@ -58,8 +58,9 @@
 	<vector>
 	"SafeContextBase.h"
 	"SafeContextException.h"
+	"SafeTrade.h"
 
-1792140094 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextBase.h
+1797082635 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextBase.h
 	<concepts>
 	<type_traits>
 	<typeinfo>
@@ -67,16 +68,16 @@
 	"SafeNamespace.h"
 	"SafeTrade.h"
 
-1783414879 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextException.h
+1796305180 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextException.h
 	<exception>
 	<string>
 	"SafeContextBase.h"
 	"SafeNamespace.h"
 	"SafeTrade.h"
 
-1783414879 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeNamespace.h
+1797082635 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeNamespace.h
 
-1783414879 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeTrade.h
+1796305180 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeTrade.h
 	<exception>
 	<functional>
 	<memory>
@@ -84,7 +85,7 @@
 	<vector>
 	"SafeNamespace.h"
 
-1783414879 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextException.cpp
+1797082635 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeContextException.cpp
 	<string>
 	<utility>
 	"SafeContextException.h"
@@ -93,7 +94,7 @@
 1783414879 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeTrade.cpp
 	"SafeTrade.h"
 
-1792140094 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/Safe.cpp
+1796466506 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/Safe.cpp
 	<atomic>
 	<chrono>
 	<cstdlib>
@@ -111,8 +112,7 @@
 	"SafeNamespace.h"
 	"SafeString.h"
 	"SafeTrade.h"
-	<crtdbg.h>
-	<crtdbg.h>
+	"SafeVector.h"
 	<crtdbg.h>
 	<crtdbg.h>
 	<crtdbg.h>
@@ -185,7 +185,7 @@
 1771910598 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe--Cpp/Safe/SafeTrade.cpp
 	"SafeTrade.h"
 
-1783414879 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeEvent.h
+1796305180 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeEvent.h
 	<functional>
 	<type_traits>
 	"SafeContextBase.h"
@@ -193,12 +193,12 @@
 	"SafeNamespace.h"
 	"SafeTrade.h"
 
-1783414879 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeFunction.h
+1797082635 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeFunction.h
 	<functional>
 	"SafeContextBase.h"
 	"SafeContextException.h"
 
-1792140094 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeMemoryChunk.h
+1796305180 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeMemoryChunk.h
 	<concepts>
 	<string>
 	<type_traits>
@@ -206,7 +206,7 @@
 	"SafeContextBase.h"
 	"SafeContextException.h"
 
-1783414879 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeEvent.cpp
+1797082635 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeEvent.cpp
 	<utility>
 	"SafeContextBase.h"
 	"SafeEvent.h"
@@ -218,16 +218,26 @@
 	<type_traits>
 	"SafeMemoryChunk.h"
 
-1784711335 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeString.h
+1796305180 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeString.h
 	<string>
 	<string_view>
 	"SafeContextBase.h"
 
-1784711335 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeString.cpp
+1797082635 source:/home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeString.cpp
 	<cstring>
 	<string>
 	<string_view>
 	"SafeContextBase.h"
 	"SafeContextException.h"
+	"SafeNamespace.h"
 	"SafeString.h"
+
+1797082635 /home/hackerrhino1010/Documents/Programming Projects/C++ Projects/CodeBlocks Projects/Safe/Safe/SafeVector.h
+	<algorithm>
+	<initializer_list>
+	<string>
+	<type_traits>
+	<vector>
+	"SafeContextBase.h"
+	"SafeContextException.h"
 

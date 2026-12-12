@@ -123,13 +123,11 @@
 		<Unit filename="SafeContextException.h" />
 		<Unit filename="SafeEvent.cpp" />
 		<Unit filename="SafeEvent.h" />
-		<Unit filename="SafeFunction.cpp" />
 		<Unit filename="SafeFunction.h" />
 		<Unit filename="SafeMemoryChunk.h" />
 		<Unit filename="SafeNamespace.h" />
 		<Unit filename="SafeString.cpp" />
 		<Unit filename="SafeString.h" />
-		<Unit filename="SafeTrade.cpp" />
 		<Unit filename="SafeTrade.h" />
 		<Unit filename="SafeVector.h" />
 		<Extensions>
