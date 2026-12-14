@@ -21,6 +21,7 @@
 
 /** Inclusion(s) of C++ standard library header file(s).**/
 #include <concepts>
+#include <initializer_list>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -55,6 +56,7 @@ namespace Safe
 		/// <param name="index"></param>
 		/// <param name="cardinality"></param>
 		/// <returns>void</returns>
+		/// <exception cref="SafeContextException"/>
 		[[noreturn]] static inline void throwOutOfBoundException(const std::size_t& index,const std::size_t& cardinality) noexcept(false)
 		{
 			throw SafeContextException("Argument `index` is out of bound: `" + std::to_string(index) + "` while the cardinality is `" + std::to_string(cardinality) + "`!");
@@ -66,6 +68,7 @@ namespace Safe
 		/// </summary>
 		/// <param name="index"></param>
 		/// <returns>void</returns>
+		/// <exception cref="SafeContextException"/>
 		[[noreturn]] static inline void throwAccessViolationException(const std::size_t& index) noexcept(false)
 		{
 			throw SafeContextException("Can't access the chunk element at index " + std::to_string(index) + " because the chunk has been recycled!");
@@ -257,7 +260,7 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `MemoryChunk`.
 		/// </summary>
-		inline virtual ~MemoryChunk() noexcept(false) override
+		inline virtual ~MemoryChunk() noexcept override
 		{
 			if (this->composedBufferPointer != nullptr)
 			{
@@ -356,6 +359,51 @@ namespace Safe
 				}
 
 				return false;
+			}
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="index"></param>
+		/// <returns>GenericTypeOfSafeContextDerivative</returns>
+		inline GenericTypeOfSafeContextDerivative getElement(const std::size_t& index)
+		{
+			if (index >= this->cardinality)
+			{
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,this->cardinality);
+			}
+			else if ((this->composedBufferPointer == nullptr) || (&((this->composedBufferPointer)[index]) == nullptr))
+			{
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwAccessViolationException(index);
+			}
+			else
+			{
+				return (this->composedBufferPointer)[index];
+			}
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="element"></param>
+		/// <returns>void</returns>
+		inline void setElement(const std::size_t& index,const GenericTypeOfSafeContextDerivative& element)
+		{
+			if (index >= this->cardinality)
+			{
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,this->cardinality);
+			}
+			else if ((this->composedBufferPointer == nullptr) || (&((this->composedBufferPointer)[index]) == nullptr))
+			{
+				MemoryChunk<GenericTypeOfSafeContextDerivative>::throwAccessViolationException(index);
+			}
+			else
+			{
+				(this->composedBufferPointer)[index] = element;
 			}
 		};
 

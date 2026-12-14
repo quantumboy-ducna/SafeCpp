@@ -22,6 +22,8 @@
 #include <atomic>
 #include <cstdarg>
 #include <deque>
+#include <exception>
+#include <iostream>
 #include <mutex>
 #include <string>
 #include <typeinfo>
@@ -163,7 +165,7 @@ namespace Safe
 		/// <param name="cardinality"></param>
 		/// <param name="constructionInvoker"></param>
 		/// <returns>void</returns>
-		static void helpDuplicateChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const vector<SafeContextBase*>& sourceElementPointers,const size_t& cardinality,const CopyConstructionInvoker& constructionInvoker);
+		static void helpDuplicateChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const vector<const SafeContextBase*>& sourceElementPointers,const size_t& cardinality,const CopyConstructionInvoker& constructionInvoker);
 
 		/// <summary>
 		///		static
@@ -268,44 +270,51 @@ namespace Safe
 
 	SafeContextBase::SafeContextBase()
 	{
-		if (SafeContextBase::MemoryManager::getClassification() == true)
-		{
-			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
-		}
+		MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
 	};
 	SafeContextBase::SafeContextBase(const bool& classification)
 	{
-		if (classification == true)
-		{
-			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
-		}
+		MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
 	};
 	SafeContextBase::SafeContextBase(const SafeContextBase& other) noexcept(false)
 	{
-		if (SafeContextBase::MemoryManager::getClassification() == true)
-		{
-			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
-		}
+		MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
 	};
 	SafeContextBase::SafeContextBase(SafeContextBase&& other) noexcept(false)
 	{
-		if (SafeContextBase::MemoryManager::getClassification() == true)
+		MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
+	};
+	SafeContextBase::~SafeContextBase() noexcept
+	{
+		try
 		{
-			MemoryManager::StaticMemoryManagerReference.emplaceInstance(this);
+			MemoryManager::StaticMemoryManagerReference.displaceInstance(this);
+		}
+		catch (const SafeContextException&)
+		{
+			cerr << "Access violation! The destructor of `SafeContextBase` is invoked manually on a polymorphic instance of type `SafeContextBase` which isn't managed or tracked." << endl;
+			terminate();
 		}
 	};
-	SafeContextBase::~SafeContextBase() noexcept(false)
+
+	SafeContextHeapBase::SafeContextHeapBase() : SafeContextBase()
+	{
+
+	};
+	SafeContextHeapBase::SafeContextHeapBase(const SafeContextHeapBase& other) noexcept(false) : SafeContextBase(static_cast<const SafeContextBase&>(other))
+	{
+	
+	};
+	SafeContextHeapBase::SafeContextHeapBase(SafeContextHeapBase&& other) noexcept(false) : SafeContextBase(static_cast<SafeContextBase&&>(other))
+	{
+
+	};
+	SafeContextHeapBase::~SafeContextHeapBase() noexcept
 	{
 		if (SafeContextBase::MemoryManager::getClassification() == true)
 		{
-			try
-			{
-				MemoryManager::StaticMemoryManagerReference.displaceInstance(this);
-			}
-			catch (const SafeContextException&)
-			{
-				throw SafeContextException("Access violation! The destructor of `SafeContextBase` is invoked manually on a polymorphic instance of type `SafeContextBase` which isn't managed or tracked.");
-			}
+			cerr << "Access violation! The destructor of `SafeContextHeapBase` can't be invoked manually on a polymorphic instance of type `SafeContextHeapBase` (which also inherits `SafeContextBase`)! Memory stack allocation is not allowed for `SafeContextHeapBase`." << endl;
+			terminate();
 		}
 	};
 
@@ -320,6 +329,7 @@ namespace Safe
 	void SafeContextBase::MemoryManager::shutdown()
 	{
 		size_t i = 0;
+		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
 		
 		if (SafeContextBase::MemoryManager::Multithreading == true)
 		{
@@ -422,7 +432,7 @@ namespace Safe
 		}
 	};
 
-	void SafeContextBase::MemoryManager::helpDuplicateChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const vector<SafeContextBase*>& sourceElementPointers,const size_t& cardinality,const CopyConstructionInvoker& constructionInvoker)
+	void SafeContextBase::MemoryManager::helpDuplicateChunk(vector<SafeContextBase*>& chunkBufferElementPointers,const vector<const SafeContextBase*>& sourceElementPointers,const size_t& cardinality,const CopyConstructionInvoker& constructionInvoker)
 	{
 		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
 		size_t i = 0;
@@ -472,8 +482,9 @@ namespace Safe
 	void SafeContextBase::MemoryManager::reconstructSafely(SafeContextBase* const instancePointer,const DefaultConstructionInvoker& constructionInvoker)
 	{
 		SafeContextBase::MemoryManager::ScopedClassification classifier(false);
-		static_cast<SafeContextBase*>(instancePointer)->~SafeContextBase();
+		instancePointer->~SafeContextBase();
 		constructionInvoker(instancePointer);
+		//cout << "Repurposed a polymorphic instance of type `SafeContextBase` at `" << reinterpret_cast<size_t>(instancePointer) << "`." << endl;
 	};
 
 	SafeContextBase::MemoryManager& SafeContextBase::MemoryManager::initializeStaticMemoryManager() noexcept
@@ -494,6 +505,8 @@ namespace Safe
 		{
 			(this->trackedInstancePointerQueue).push_back(instancePointer);
 		}
+
+		//cout << "Emplaced a polymorphic instance of type `SafeContextBase` at `" << reinterpret_cast<size_t>(instancePointer) << "`." << endl;
 	};
 
 	void SafeContextBase::MemoryManager::displaceInstance(SafeContextBase* const instancePointer)
@@ -564,6 +577,8 @@ namespace Safe
 		{
 			throw SafeContextException("Can't displace instance provided by argument `instancePointer` because it is not managed or the double destruction is involved!");
 		}
+
+		//cout << "Displaced a polymorphic instance of type `SafeContextBase` at `" << reinterpret_cast<size_t>(instancePointer) << "`." << endl;
 	};
 
 	void SafeContextBase::MemoryManager::recycle(SafeContextBase& instanceReference)
@@ -600,11 +615,6 @@ namespace Safe
 					break;
 				}
 			}
-
-			if (existence == false)
-			{
-				throw SafeContextException("The argument `instancePointer` is a pointer that doesn't hold a valid memory address of an managed instance: `" + to_string(reinterpret_cast<uintptr_t>(instancePointer)) + "`! It could be a memory address of an element of the memory chunk type `SafeMemoryChunk`.");
-			}
 		}
 		else
 		{
@@ -628,12 +638,14 @@ namespace Safe
 					break;
 				}
 			}
-
-			if (existence == false)
-			{
-				throw SafeContextException("The argument `instancePointer` is a pointer that doesn't hold a valid memory address of an managed instance: `" + to_string(reinterpret_cast<uintptr_t>(instancePointer)) + "`! It could be a memory address of an element of the memory chunk type `SafeMemoryChunk`.");
-			}
 		}
+
+		if (existence == false)
+		{
+			throw SafeContextException("The argument `instancePointer` is a pointer that doesn't hold a valid memory address of an managed instance: `" + to_string(reinterpret_cast<uintptr_t>(instancePointer)) + "`! It could be a memory address of an element of the memory chunk type `SafeMemoryChunk`.");
+		}
+
+		//cout << "Recycled a polymorphic instance of type `SafeContextBase` at `" << reinterpret_cast<size_t>(instancePointer) << "`." << endl;
 	};
 
 	SafeContextBase* SafeContextBase::MemoryManager::upcycle(const type_info& typeInformation) noexcept
@@ -670,6 +682,8 @@ namespace Safe
 				}
 			}
 		}
+
+		//cout << "Upcycled a polymorphic instance of type `SafeContextBase` at `" << reinterpret_cast<size_t>(result) << "`." << endl;
 
 		return result;
 	};
@@ -751,7 +765,7 @@ namespace Safe
 		MemoryManager::helpInitializeChunk(chunkBufferElementPointers,cardinality,constructionInvoker);
 	};
 
-	void SafeContextBase::helpDuplicateChunk(std::vector<SafeContextBase*>& chunkBufferElementPointers,const std::vector<SafeContextBase*>& sourceElementPointers,const std::size_t& cardinality,const CopyConstructionInvoker& constructionInvoker)
+	void SafeContextBase::helpDuplicateChunk(std::vector<SafeContextBase*>& chunkBufferElementPointers,const std::vector<const SafeContextBase*>& sourceElementPointers,const std::size_t& cardinality,const CopyConstructionInvoker& constructionInvoker)
 	{
 		MemoryManager::helpDuplicateChunk(chunkBufferElementPointers,sourceElementPointers,cardinality,constructionInvoker);
 	};
@@ -809,5 +823,44 @@ namespace Safe
 	size_t SafeContextBase::getHashCode() const noexcept
 	{
 		return typeid(*this).hash_code();
+	};
+
+	void* SafeContextHeapBase::operator new(std::size_t memorySize)
+	{
+		return ::operator new(memorySize);
+	};
+
+	void SafeContextHeapBase::operator delete(void* const memoryPointer) noexcept
+	{
+		::operator delete(memoryPointer);
+	};
+
+	void* SafeContextHeapBase::operator new[](std::size_t memoryArraySize)
+	{
+		return static_cast<SafeContextHeapBase*>(::operator new[](memoryArraySize));
+	};
+
+	void SafeContextHeapBase::operator delete[](void* const memoryArrayPointer) noexcept
+	{
+		::operator delete[](memoryArrayPointer);
+	};
+
+	SafeContextHeapBase& SafeContextHeapBase::operator=(const SafeContextHeapBase& other) noexcept
+	{
+		SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
+
+		return *this;
+	};
+
+	SafeContextHeapBase& SafeContextHeapBase::operator=(SafeContextHeapBase&& other) noexcept
+	{
+		SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
+
+		return *this;
+	};
+
+	bool SafeContextHeapBase::operator==(const SafeContextBase& other) const noexcept
+	{
+		return (SafeContextBase::checkReferenceQuality(*this,other) == true);
 	};
 };

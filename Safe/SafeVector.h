@@ -55,6 +55,7 @@ namespace Safe
 		/// <param name="index"></param>
 		/// <param name="cardinality"></param>
 		/// <returns>void</returns>
+		/// <exception cref="SafeContextException"/>
 		[[noreturn]] static inline void throwOutOfBoundException(const std::size_t& index,const std::size_t& cardinality) noexcept(false)
 		{
 			throw SafeContextException("Argument `index` is out of bound: `" + std::to_string(index) + "` while the cardinality is `" + std::to_string(cardinality) + "`!");
@@ -133,7 +134,7 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `SafeVector`.
 		/// </summary>
-		inline virtual ~SafeVector() noexcept(false) override = default;
+		inline virtual ~SafeVector() noexcept override = default;
 
 		/// <summary>
 		///		dynamic
@@ -191,9 +192,16 @@ namespace Safe
 		/// </summary>
 		/// <param name="index"></param>
 		/// <returns>GenericTypeOfSafeContextDerivative</returns>
-		inline const GenericTypeOfSafeContextDerivative operator[](const std::size_t& index) const
+		inline GenericTypeOfSafeContextDerivative operator[](const std::size_t& index) const
 		{
-			return (this->composedData).at(index);
+			if (index >= (this->composedData).size())
+			{
+				SafeVector<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,(this->composedData).size());
+			}
+			else
+			{
+				return (this->composedData)[index];
+			}
 		};
 
 		/// <summary>
@@ -224,9 +232,9 @@ namespace Safe
 		/// </summary>
 		/// <param name="index"></param>
 		/// <returns>GenericTypeOfSafeContextDerivative</returns>
-		inline const GenericTypeOfSafeContextDerivative at(const std::size_t& index) const
+		inline GenericTypeOfSafeContextDerivative at(const std::size_t& index) const
 		{
-			return (this->composedData).at(index);
+			return this->operator[](index);
 		};
 
 		/// <summary>
@@ -266,11 +274,96 @@ namespace Safe
 		///		dynamic
 		///		inline
 		/// </summary>
+		/// <param name="index"></param>
+		/// <returns>GenericTypeOfSafeContextDerivative</returns>
+		inline GenericTypeOfSafeContextDerivative getElement(const std::size_t& index)
+		{
+			if (index >= (this->composedData).size())
+			{
+				SafeVector<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,(this->composedData).size());
+			}
+			else
+			{
+				return (this->composedData)[index];
+			}
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="element"></param>
+		/// <returns>void</returns>
+		inline void setElement(const std::size_t& index,const GenericTypeOfSafeContextDerivative& element)
+		{
+			if (index >= (this->composedData).size())
+			{
+				SafeVector<GenericTypeOfSafeContextDerivative>::throwOutOfBoundException(index,(this->composedData).size());
+			}
+			else
+			{
+				(this->composedData)[index] = element;
+			}
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
 		/// <param name="element"></param>
 		/// <returns>void</returns>
 		inline void pushBack(const GenericTypeOfSafeContextDerivative& element)
 		{
 			(this->composedData).push_back(element);
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="count"></param>
+		/// <param name="element"></param>
+		/// <returns>void</returns>
+		inline void assign(const std::size_t& count,const GenericTypeOfSafeContextDerivative& element)
+		{
+			(this->composedData).assign(count,element);
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="initializerList"></param>
+		/// <returns>void</returns>
+		inline void assign(const std::initializer_list<GenericTypeOfSafeContextDerivative>& initializerList)
+		{
+			(this->composedData).assign(initializerList);
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="primitiveVector"></param>
+		/// <returns>void</returns>
+		inline void assign(const std::vector<GenericTypeOfSafeContextDerivative>& primitiveVector)
+		{
+			(this->composedData).assign(primitiveVector.begin(),primitiveVector.end());
+		};
+
+		/// <summary>
+		///		dynamic
+		///		inline
+		/// </summary>
+		/// <param name="other"></param>
+		/// <returns>void</returns>
+		inline void assign(const SafeVector<GenericTypeOfSafeContextDerivative>& other)
+		{
+			if (this != &other)
+			{
+				(this->composedData).assign((other.composedData).begin(),(other.composedData).end());
+			}
 		};
 
 		/// <summary>
@@ -351,54 +444,6 @@ namespace Safe
 			else
 			{
 				(this->composedData).insert(this->composedData.begin() + index,(other.composedData).begin(),(other.composedData).end());
-			}
-		};
-
-		/// <summary>
-		///		dynamic
-		///		inline
-		/// </summary>
-		/// <param name="count"></param>
-		/// <param name="element"></param>
-		/// <returns>void</returns>
-		inline void assign(const std::size_t& count,const GenericTypeOfSafeContextDerivative& element)
-		{
-			(this->composedData).assign(count,element);
-		};
-
-		/// <summary>
-		///		dynamic
-		///		inline
-		/// </summary>
-		/// <param name="initializerList"></param>
-		/// <returns>void</returns>
-		inline void assign(const std::initializer_list<GenericTypeOfSafeContextDerivative>& initializerList)
-		{
-			(this->composedData).assign(initializerList);
-		};
-
-		/// <summary>
-		///		dynamic
-		///		inline
-		/// </summary>
-		/// <param name="primitiveVector"></param>
-		/// <returns>void</returns>
-		inline void assign(const std::vector<GenericTypeOfSafeContextDerivative>& primitiveVector)
-		{
-			(this->composedData).assign(primitiveVector.begin(),primitiveVector.end());
-		};
-
-		/// <summary>
-		///		dynamic
-		///		inline
-		/// </summary>
-		/// <param name="other"></param>
-		/// <returns>void</returns>
-		inline void assign(const SafeVector<GenericTypeOfSafeContextDerivative>& other)
-		{
-			if (this != &other)
-			{
-				(this->composedData).assign((other.composedData).begin(),(other.composedData).end());
 			}
 		};
 

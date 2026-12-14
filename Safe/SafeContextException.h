@@ -44,6 +44,15 @@ namespace Safe
 	private:
 		std::string message;
 
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		///		override
+		/// </summary>
+		/// <returns>char*</returns>
+		const char* what() const noexcept override;
+
 	public:
 		/// <summary>
 		///		Constructor of `SafeContextException`.
@@ -104,14 +113,6 @@ namespace Safe
 		/// <param name="other"></param>
 		/// <returns>bool</returns>
 		bool operator==(const SafeContextException& other) const noexcept;
-
-		/// <summary>
-		///		dynamic
-		///		noexcept
-		///		override
-		/// </summary>
-		/// <returns>char*</returns>
-		const char* what() const noexcept override;
 
 		/// <summary>
 		///		dynamic

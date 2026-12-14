@@ -56,6 +56,11 @@ namespace Safe
 	SafeContextException::~SafeContextException() noexcept = default;
 
 
+	const char* SafeContextException::what() const noexcept
+	{
+		return (this->message).data();
+	};
+
 	SafeContextException& SafeContextException::operator=(const SafeContextException& other)
 	{
 		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
@@ -81,11 +86,6 @@ namespace Safe
 	bool SafeContextException::operator==(const SafeContextException& other) const noexcept
 	{
 		return (this->message == other.message);
-	};
-
-	const char* SafeContextException::what() const noexcept
-	{
-		return (this->message).data();
 	};
 
 	string SafeContextException::getMessage() const

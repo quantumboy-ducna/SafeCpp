@@ -60,7 +60,7 @@ namespace Safe
 		this->cancellation = move(other.cancellation);
 		this->occurrence = move(other.occurrence);
 	};
-	SafeEvent::~SafeEvent() noexcept(false) = default;
+	SafeEvent::~SafeEvent() noexcept = default;
 
 
 	SafeEvent& SafeEvent::operator=(const SafeEvent& other)

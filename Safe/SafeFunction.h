@@ -130,7 +130,7 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `SafeFunction`.
 		/// </summary>
-		inline virtual ~SafeFunction() noexcept(false) override = default;
+		inline virtual ~SafeFunction() noexcept override = default;
 
 		/// <summary>
 		///		dynamic

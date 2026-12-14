@@ -42,12 +42,13 @@ namespace Safe
 	/// </summary>
 	class SafeContextBase
 	{
-	private:
+	protected:
 		/// <summary>
 		///		C++ class: `MemoryManager`.
 		/// </summary>
 		class MemoryManager;
 
+	private:
 		/// <summary>
 		///		C++ functional pointer type: `DefaultConstructionInvoker`.
 		/// </summary>
@@ -92,14 +93,13 @@ namespace Safe
 		/// <summary>
 		///		Move constructor of `SafeContextBase`.
 		/// </summary>
-		/// <param name="classifcation"></param>
+		/// <param name="other"></param>
 		explicit SafeContextBase(SafeContextBase&& other) noexcept(false);
 
 		/// <summary>
 		///		Destructor of `SafeContextBase`.
 		/// </summary>
-		/// <exception cref="SafeContextException"/>
-		virtual ~SafeContextBase() noexcept(false);
+		virtual ~SafeContextBase() noexcept;
 
 		/// <summary>
 		///		static
@@ -245,7 +245,7 @@ namespace Safe
 		/// <param name="cardinality"></param>
 		/// <param name="constructionInvoker"></param>
 		/// <returns>void</returns>
-		static void helpDuplicateChunk(std::vector<SafeContextBase*>& chunkBufferElementPointers,const std::vector<SafeContextBase*>& sourceElementPointers,const std::size_t& cardinality,const CopyConstructionInvoker& constructionInvoker);
+		static void helpDuplicateChunk(std::vector<SafeContextBase*>& chunkBufferElementPointers,const std::vector<const SafeContextBase*>& sourceElementPointers,const std::size_t& cardinality,const CopyConstructionInvoker& constructionInvoker);
 
 		/// <summary>
 		///		static
@@ -357,7 +357,7 @@ namespace Safe
 			static_assert((std::is_move_assignable<GenericTypeOfSafeContextDerivative>::value == true),"`GenericTypeOfSafeContextDerivative` must be a type having a move assignment operator!");
 			static_assert((std::is_pointer<GenericTypeOfSafeContextDerivative>::value == false),"`GenericTypeOfSafeContextDerivative` can't be a pointer type!");
 
-			return *(new MemoryChunk<GenericTypeOfSafeContextDerivative>(chunkCardinality));
+			return *(::new MemoryChunk<GenericTypeOfSafeContextDerivative>(chunkCardinality));
 		};
 
 		/// <summary>
@@ -382,5 +382,98 @@ namespace Safe
 		/// </summary>
 		/// <returns>size_t</returns>
 		std::size_t getHashCode() const noexcept;
+	};
+
+	/// <summary>
+	///		C++ class: `SafeContextHeapBase`.
+	/// </summary>
+	class SafeContextHeapBase : public SafeContextBase
+	{
+	public:
+		/// <summary>
+		///		Constructor of `SafeContextHeapBase`.
+		/// </summary>
+		explicit SafeContextHeapBase();
+
+		/// <summary>
+		///		Copy constructor of `SafeContextHeapBase`.
+		/// </summary>
+		/// <param name="other"></param>
+		explicit SafeContextHeapBase(const SafeContextHeapBase& other) noexcept(false);
+
+		/// <summary>
+		///		Move constructor of `SafeContextHeapBase`.
+		/// </summary>
+		/// <param name="other"></param>
+		explicit SafeContextHeapBase(SafeContextHeapBase&& other) noexcept(false);
+
+	protected:
+		/// <summary>
+		///		Destructor of `SafeContextHeapBase`.
+		/// </summary>
+		virtual ~SafeContextHeapBase() noexcept;
+
+		/// <summary>
+		///		static
+		///		operator new()
+		/// </summary>
+		/// <param name="memorySize"></param>
+		/// <returns>void*</returns>
+		static void* operator new(std::size_t memorySize);
+
+		/// <summary>
+		///		static
+		///		noexcept
+		///		operator delete()
+		/// </summary>
+		/// <param name="memoryPointer"></param>
+		/// <returns>void</returns>
+		static void operator delete(void* const memoryPointer) noexcept;
+
+	private:
+		/// <summary>
+		///		static
+		///		operator new[]()
+		/// </summary>
+		/// <param name="memoryArraySize"></param>
+		/// <returns>void*</returns>
+		static void* operator new[](std::size_t memoryArraySize);
+
+		/// <summary>
+		///		static
+		///		noexcept
+		///		operator delete[]()
+		/// </summary>
+		/// <param name="memoryArrayPointer"></param>
+		/// <returns>void</returns>
+		static void operator delete[](void* const memoryArrayPointer) noexcept;
+
+	protected:
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		///		operator=
+		/// </summary>
+		/// <param name="other"></param>
+		/// <returns>SafeContextHeapBase&amp;</returns>
+		SafeContextHeapBase& operator=(const SafeContextHeapBase& other) noexcept;
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		///		operator=
+		/// </summary>
+		/// <param name="other"></param>
+		/// <returns>SafeContextHeapBase&amp;</returns>
+		SafeContextHeapBase& operator=(SafeContextHeapBase&& other) noexcept;
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		///		operator==
+		/// </summary>
+		/// <param name="other"></param>
+		/// <returns>bool</returns>
+		bool operator==(const SafeContextBase& other) const noexcept;
 	};
 };

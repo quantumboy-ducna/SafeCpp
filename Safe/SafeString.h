@@ -40,213 +40,8 @@ namespace Safe
 	/// <typeparam name="GenericTypeOfCharacter"></typeparam>
 	template<typename GenericTypeOfCharacter> class SafeString final : public SafeContextBase
 	{
-	public:
-		/// <summary>
-		///		C++ class: `Builder`.
-		/// </summary>
-		class Builder final : public SafeContextBase
-		{
-		private:
-			std::basic_string<GenericTypeOfCharacter> composedData;
-
-		public:
-			/// <summary>
-			///		Constructor of `Builder`.
-			/// </summary>
-			explicit Builder();
-
-			/// <summary>
-			///		Constructor of `Builder`.
-			/// </summary>
-			/// <param name="primitiveString"></param>
-			explicit Builder(const std::basic_string<GenericTypeOfCharacter>& primitiveString);
-
-			/// <summary>
-			///		Constructor of `Builder`.
-			/// </summary>
-			/// <param name="string"></param>
-			explicit Builder(const SafeString<GenericTypeOfCharacter>& string);
-
-			/// <summary>
-			///		Copy constructor of `Builder`.
-			/// </summary>
-			/// <param name="other"></param>
-			Builder(const Builder& other);
-
-			/// <summary>
-			///		Move constructor of `Builder`.
-			/// </summary>
-			/// <param name="primitiveString"></param>
-			explicit Builder(std::basic_string<GenericTypeOfCharacter>&& primitiveString);
-
-			/// <summary>
-			///		Move constructor of `Builder`.
-			/// </summary>
-			/// <param name="other"></param>
-			Builder(Builder&& other) noexcept(false);
-
-			/// <summary>
-			///		Destructor of `Builder`.
-			/// </summary>
-			virtual ~Builder() noexcept(false);
-
-			/// <summary>
-			///		dynamic
-			///		operator=
-			/// </summary>
-			/// <param name="other"></param>
-			/// <returns>Builder&amp;</returns>
-			Builder& operator=(const Builder& other);
-
-			/// <summary>
-			///		dynamic
-			///		operator=
-			/// </summary>
-			/// <param name="other"></param>
-			/// <returns>Builder&amp;</returns>
-			Builder& operator=(Builder&& other) noexcept(false);
-
-			/// <summary>
-			///		dynamic
-			///		noexcept
-			///		operator==
-			/// </summary>
-			/// <param name="other"></param>
-			/// <returns>bool</returns>
-			bool operator==(const Builder& other) const noexcept;
-
-			/// <summary>
-			///		dynamic
-			///		operator[]
-			/// </summary>
-			/// <param name="index"></param>
-			/// <returns>GenericTypeOfCharacter&amp;</returns>
-			GenericTypeOfCharacter& operator[](const std::size_t& index);
-
-			/// <summary>
-			///		dynamic
-			///		noexcept
-			/// </summary>
-			/// <returns>size_t</returns>
-			std::size_t getLength() const noexcept;
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="primitiveDataPointer"></param>
-			/// <returns>void</returns>
-			void append(const GenericTypeOfCharacter* const primitiveDataPointer);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="primitiveData"></param>
-			/// <returns>void</returns>
-			void append(const std::basic_string<GenericTypeOfCharacter>& primitiveData);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="character"></param>
-			/// <returns>void</returns>
-			void append(const GenericTypeOfCharacter character);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="index"></param>
-			/// <param name="character"></param>
-			/// <returns>void</returns>
-			void insert(const std::size_t& index,const GenericTypeOfCharacter character);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="index"></param>
-			/// <param name="dataPointer"></param>
-			/// <returns>void</returns>
-			void insert(const std::size_t& index,const GenericTypeOfCharacter* const dataPointer);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="index"></param>
-			/// <param name="data"></param>
-			/// <returns>void</returns>
-			void insert(const std::size_t& index,const std::basic_string<GenericTypeOfCharacter>& data);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="index"></param>
-			/// <param name="count"></param>
-			/// <returns>void</returns>
-			void remove(const std::size_t& index,const std::size_t& count);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="dataPointer"></param>
-			/// <returns>void</returns>
-			void remove(const GenericTypeOfCharacter* const dataPointer);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="data"></param>
-			/// <returns>void</returns>
-			void remove(const std::basic_string<GenericTypeOfCharacter>& data);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="data"></param>
-			/// <returns>void</returns>
-			void remove(const SafeString<GenericTypeOfCharacter>& data);
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="position"></param>
-			/// <param name="count"></param>
-			/// <param name="data"></param>
-			/// <returns>void</returns>
-			void replace(const std::size_t& position,const std::size_t& count,const std::basic_string<GenericTypeOfCharacter>& data);
-
-			/// <summary>
-			///		dynamic
-			///		noexcept
-			/// </summary>
-			/// <returns>void</returns>
-			void clear() noexcept;
-
-			/// <summary>
-			///		dynamic
-			/// </summary>
-			/// <param name="cardinality"></param>
-			/// <returns>void</returns>
-			void reserve(const std::size_t& cardinality);
-
-			/// <summary>
-			///		dynamic
-			///		noexcept
-			/// </summary>
-			/// <returns>SafeString&lt;GenericTypeOfCharacter&gt;</returns>
-			SafeString<GenericTypeOfCharacter> toString() noexcept;
-		};
-
 	private:
-		GenericTypeOfCharacter* composedDataPointer;
-		std::size_t length;
-
-
-		/// <summary>
-		///		static
-		/// </summary>
-		/// <param name="index"></param>
-		/// <returns>void</returns>
-		/// <exception cref="SafeContextException"/>
-		[[noreturn]] static void throwOutOfBoundException(const std::size_t& index) noexcept(false);
+		std::basic_string<GenericTypeOfCharacter> composedData;
 
 	public:
 		/// <summary>
@@ -294,7 +89,7 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `SafeString`.
 		/// </summary>
-		virtual ~SafeString() noexcept(false);
+		virtual ~SafeString() noexcept;
 
 		/// <summary>
 		///		dynamic
@@ -306,11 +101,12 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
+		///		noexcept
 		///		operator=
 		/// </summary>
 		/// <param name="other"></param>
 		/// <returns>SafeString&lt;GenericTypeOfCharacter&gt;&amp;</returns>
-		SafeString<GenericTypeOfCharacter>& operator=(SafeString<GenericTypeOfCharacter>&& other) noexcept(false);
+		SafeString<GenericTypeOfCharacter>& operator=(SafeString<GenericTypeOfCharacter>&& other) noexcept;
 
 		/// <summary>
 		///		dynamic
@@ -345,7 +141,7 @@ namespace Safe
 		/// </summary>
 		/// <param name="other"></param>
 		/// <returns>SafeString&lt;GenericTypeOfCharacter&gt;</returns>
-		SafeString<GenericTypeOfCharacter>& operator+(const SafeString<GenericTypeOfCharacter>& other);
+		SafeString<GenericTypeOfCharacter> operator+(const SafeString<GenericTypeOfCharacter>& other);
 
 		/// <summary>
 		///		dynamic
@@ -354,7 +150,7 @@ namespace Safe
 		/// <param name="other"></param>
 		/// <returns>SafeString&lt;GenericTypeOfCharacter&gt;</returns>
 		/// <exception cref="SafeContextException"/>
-		SafeString<GenericTypeOfCharacter>& operator-(const SafeString<GenericTypeOfCharacter>& other);
+		SafeString<GenericTypeOfCharacter> operator-(const SafeString<GenericTypeOfCharacter>& other);
 
 		/// <summary>
 		///		dynamic
@@ -367,9 +163,10 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
+		///		noexcept
 		/// </summary>
 		/// <returns>size_t</returns>
-		std::size_t getLength() const noexcept;
+		std::size_t length() const noexcept;
 
 		/// <summary>
 		///		dynamic
@@ -461,14 +258,209 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
+		///		noexcept
 		/// </summary>
 		/// <returns>basic_string_view&lt;GenericTypeOfCharacter&gt;</returns>
 		std::basic_string_view<GenericTypeOfCharacter> obtainPrimitiveStringView() const noexcept;
 	};
 
-	///	<summary>
-	/// 	C++ type name alias: `SafeStringBuilder`.
+	/// <summary>
+	///		C++ class template: `SafeStringBuilder`.
 	/// </summary>
-	///	<typeparam name="GenericTypeOfCharacter"></typeparam>
-	template<typename GenericTypeOfCharacter> using SafeStringBuilder = SafeString<GenericTypeOfCharacter>::Builder;
+	/// <typeparam name="GenericTypeOfCharacter"></typeparam>
+	template<typename GenericTypeOfCharacter> class SafeStringBuilder final : public SafeContextBase
+	{
+	private:
+		std::basic_string<GenericTypeOfCharacter> composedData;
+
+	public:
+		/// <summary>
+		///		Constructor of `SafeStringBuilder`.
+		/// </summary>
+		explicit SafeStringBuilder();
+
+		/// <summary>
+		///		Constructor of `SafeStringBuilder`.
+		/// </summary>
+		/// <param name="primitiveString"></param>
+		explicit SafeStringBuilder(const std::basic_string<GenericTypeOfCharacter>& primitiveString);
+
+		/// <summary>
+		///		Constructor of `SafeStringBuilder`.
+		/// </summary>
+		/// <param name="string"></param>
+		explicit SafeStringBuilder(const SafeString<GenericTypeOfCharacter>& string);
+
+		/// <summary>
+		///		Copy constructor of `SafeStringBuilder`.
+		/// </summary>
+		/// <param name="other"></param>
+		SafeStringBuilder(const SafeStringBuilder<GenericTypeOfCharacter>& other);
+
+		/// <summary>
+		///		Move constructor of `SafeStringBuilder`.
+		/// </summary>
+		/// <param name="primitiveString"></param>
+		explicit SafeStringBuilder(std::basic_string<GenericTypeOfCharacter>&& primitiveString);
+
+		/// <summary>
+		///		Move constructor of `SafeStringBuilder`.
+		/// </summary>
+		/// <param name="other"></param>
+		SafeStringBuilder(SafeStringBuilder<GenericTypeOfCharacter>&& other) noexcept(false);
+
+		/// <summary>
+		///		Destructor of `SafeStringBuilder`.
+		/// </summary>
+		virtual ~SafeStringBuilder() noexcept;
+
+		/// <summary>
+		///		dynamic
+		///		operator=
+		/// </summary>
+		/// <param name="other"></param>
+		/// <returns>SafeStringBuilder&lt;GenericTypeOfCharacter&gt;&amp;</returns>
+		SafeStringBuilder<GenericTypeOfCharacter>& operator=(const SafeStringBuilder<GenericTypeOfCharacter>& other);
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		///		operator=
+		/// </summary>
+		/// <param name="other"></param>
+		/// <returns>SafeStringBuilder&lt;GenericTypeOfCharacter&gt;&amp;</returns>
+		SafeStringBuilder<GenericTypeOfCharacter>& operator=(SafeStringBuilder<GenericTypeOfCharacter>&& other) noexcept;
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		///		operator==
+		/// </summary>
+		/// <param name="other"></param>
+		/// <returns>bool</returns>
+		bool operator==(const SafeStringBuilder<GenericTypeOfCharacter>& other) const noexcept;
+
+		/// <summary>
+		///		dynamic
+		///		operator[]
+		/// </summary>
+		/// <param name="index"></param>
+		/// <returns>GenericTypeOfCharacter&amp;</returns>
+		GenericTypeOfCharacter& operator[](const std::size_t& index);
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		/// </summary>
+		/// <returns>size_t</returns>
+		std::size_t length() const noexcept;
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="primitiveDataPointer"></param>
+		/// <returns>void</returns>
+		void append(const GenericTypeOfCharacter* const primitiveDataPointer);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="primitiveData"></param>
+		/// <returns>void</returns>
+		void append(const std::basic_string<GenericTypeOfCharacter>& primitiveData);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="character"></param>
+		/// <returns>void</returns>
+		void append(const GenericTypeOfCharacter character);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="character"></param>
+		/// <returns>void</returns>
+		void insert(const std::size_t& index,const GenericTypeOfCharacter character);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="primitiveDataPointer"></param>
+		/// <returns>void</returns>
+		void insert(const std::size_t& index,const GenericTypeOfCharacter* const primitiveDataPointer);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="primitiveData"></param>
+		/// <returns>void</returns>
+		void insert(const std::size_t& index,const std::basic_string<GenericTypeOfCharacter>& primitiveData);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="count"></param>
+		/// <returns>void</returns>
+		/// <exception cref="SafeContextException"/>
+		void remove(const std::size_t& index,const std::size_t& count);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="primitiveDataPointer"></param>
+		/// <returns>void</returns>
+		/// <exception cref="SafeContextException"/>
+		void remove(const GenericTypeOfCharacter* const primitiveDataPointer);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="primitiveData"></param>
+		/// <returns>void</returns>
+		/// <exception cref="SafeContextException"/>
+		void remove(const std::basic_string<GenericTypeOfCharacter>& primitiveData);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="data"></param>
+		/// <returns>void</returns>
+		/// <exception cref="SafeContextException"/>
+		void remove(const SafeString<GenericTypeOfCharacter>& data);
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="count"></param>
+		/// <param name="primitiveData"></param>
+		/// <returns>void</returns>
+		void replace(const std::size_t& index,const std::size_t& count,const std::basic_string<GenericTypeOfCharacter>& primitiveData);
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		/// </summary>
+		/// <returns>void</returns>
+		void clear() noexcept;
+
+		/// <summary>
+		///		dynamic
+		/// </summary>
+		/// <param name="cardinality"></param>
+		/// <returns>void</returns>
+		void reserve(const std::size_t& cardinality);
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		/// </summary>
+		/// <returns>SafeString&lt;GenericTypeOfCharacter&gt;</returns>
+		SafeString<GenericTypeOfCharacter> toString() noexcept;
+	};
 };

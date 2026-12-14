@@ -89,7 +89,7 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `SafeEvent`.
 		/// </summary>
-		virtual ~SafeEvent() noexcept(false) override;
+		virtual ~SafeEvent() noexcept override;
 
 		/// <summary>
 		///		dynamic
@@ -101,7 +101,6 @@ namespace Safe
 
 		/// <summary>
 		///		dynamic
-		///		noexcept(false)
 		///		operator=
 		/// </summary>
 		/// <param name="other"></param>
@@ -246,7 +245,7 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `SafeEventHandler`.
 		/// </summary>
-		inline virtual ~SafeEventHandler() noexcept(false) override = default;
+		inline virtual ~SafeEventHandler() noexcept override = default;
 
 		/// <summary>
 		///		dynamic
@@ -297,7 +296,6 @@ namespace Safe
 		/// <summary>
 		///		dynamic
 		///		inline
-		///		noexcept(false)
 		///		operator=
 		/// </summary>
 		/// <param name="other"></param>

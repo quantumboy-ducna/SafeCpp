@@ -59,29 +59,29 @@ namespace Safe
 /// <summary>
 ///		C++ class: `Example`.
 /// </summary>
-/*class Example safe
+/*class Example : public Safe::SafeContextBase
 {
 private:
 	size_t id;
 
 public:
-	Example()
+	Example() : Safe::SafeContextBase()
 	{
 		this->id = 0;
 	};
-	Example(const size_t& id)
+	Example(const size_t& id) : Safe::SafeContextBase()
 	{
 		this->id = id;
 	};
-	Example(const Example& other) noexcept
+	Example(const Example& other) noexcept : Safe::SafeContextBase(static_cast<const Safe::SafeContextBase&>(other))
 	{
 		this->id = other.id;
 	};
-	Example(Example&& other) noexcept
+	Example(Example&& other) noexcept : Safe::SafeContextBase(static_cast<Safe::SafeContextBase&&>(other))
 	{
 		this->id = move(other.id);
 	};
-	~Example() override = default;
+	virtual ~Example() noexcept override = default;
 
 
 	Example& operator=(const Example& other) noexcept
@@ -96,6 +96,11 @@ public:
 		this->id = move(other.id);
 
 		return *this;
+	};
+
+	bool operator==(const Example& other) const noexcept
+	{
+		return (this->id == other.id);
 	};
 
 	size_t getID() const noexcept
@@ -136,6 +141,26 @@ public:
 	};
 };*/
 
+
+/*#ifdef WINDOWS_VISUAL_CPP
+#define _CRTDBG_MAP_ALLOC
+#include <crtdbg.h>
+#endif
+int main()
+{
+#ifdef WINDOWS_VISUAL_CPP
+	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+	_CrtSetReportMode(_CRT_WARN,_CRTDBG_MODE_DEBUG);
+#endif
+	Example* examplePointer = ::new Example();
+	Safe::SafeMemoryChunk<Example> chunk = Safe::SafeMemoryChunk<Example>(10);
+	//chunk[0] = *(::new Example()); //Invalid
+	//chunk[0] = *examplePointer; //Invalid
+	chunk.setElement(100,*examplePointer);
+
+	return 0;
+};*/
+
 /*#ifdef WINDOWS_VISUAL_CPP
 #define _CRTDBG_MAP_ALLOC
 #include <crtdbg.h>
@@ -147,6 +172,7 @@ int main()
 	_CrtSetReportMode(_CRT_WARN,_CRTDBG_MODE_DEBUG);
 #endif
 
+	Example instance = Example();
 	Example* pointer = ::new Example();
 	Example* anotherPointer = ::new Example();
 	Example* pointerAlias = pointer;
@@ -222,10 +248,10 @@ int main()
 	Safe::SafeMemoryChunk<Example>& chunkReference = Safe::SafeContextBase::createDerivedChunkOnMemoryHeap<Example>(10);
 	(chunkReference[9]).setID(100);
 	cout << (chunkReference[9]).getID() << endl;
-	chunkReference.dispose();
-	Example& reference = chunkReference[9]; //Invalid, prevented dangling reference.
-	cout << reference.getID() << endl;
+	//Example& reference = chunkReference[9]; //Invalid, prevented dangling reference.
+	//cout << reference.getID() << endl;
 	const Example& constantReference = chunkReference[9]; //Valid due to lifetime extensions, prevented dangling reference.
+	chunkReference.dispose();
 
 	return 0;
 };*/
@@ -244,9 +270,9 @@ int main()
 	const int threadCount = 8;
 	const int perThread = 200;
 	size_t j = 0;
-	atomic<int> numberOfAllocations{ 0 };
-	atomic<int> numberOfRecycles{ 0 };
-	atomic<int> numberOfRepurposes{ 0 };
+	atomic<int> numberOfAllocations{0};
+	atomic<int> numberOfRecycles{0};
+	atomic<int> numberOfRepurposes{0};
 	vector<thread> threads = vector<thread>();
 	Safe::SafeContextBase::enableMultithreadedMode(); //Crucial for multi-threading scheme.
 
@@ -458,102 +484,11 @@ int main()
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 	_CrtSetReportMode(_CRT_WARN,_CRTDBG_MODE_DEBUG);
 #endif
-
-	class ClickEvent : public Safe::SafeEvent
-	{
-	public:
-		double x;
-		double y;
-
-
-		ClickEvent(const double& x,const double& y,const Safe::SafeEvent::SafeEventOccurrence& occurrence) : x(x),y(y),Safe::SafeEvent(occurrence)
-		{
-
-		};
-
-		~ClickEvent() = default;
-	};
-
-	class MoveEvent : public Safe::SafeEvent
-	{
-	public:
-		double x;
-		double y;
-
-
-		MoveEvent(double x,double y) : x(x),y(y),Safe::SafeEvent()
-		{
-			
-		};
-
-		~MoveEvent() = default;
-	};
-
-	class ClickableOpacity final : public Safe::SafeContextBase
-	{
-	public:
-		Safe::SafeEventHandler<ClickEvent> onClick;
-		Safe::SafeEventHandler<MoveEvent> onMove;
-
-
-		ClickableOpacity() : Safe::SafeContextBase()
-		{
-			this->onClick = *(::new Safe::SafeEventHandler<ClickEvent>());
-			this->onMove = *(::new Safe::SafeEventHandler<MoveEvent>());
-		};
-
-		virtual ~ClickableOpacity() override = default;
-
-
-		void handleClick(const ClickEvent& clickEvent)
-		{
-			(this->onClick).handle(clickEvent);
-		};
-	};
-
-	ClickableOpacity* buttonPointer = ::new ClickableOpacity();
-	buttonPointer->onClick = [](const ClickEvent& event)
-	{
-		cout << "Mouse moved to coordinates: (" << event.x << "," << event.y << ")." << endl;
-	};
-
-	ClickEvent* eventPointer = ::new ClickEvent(0,0,[&eventPointer,&buttonPointer]() noexcept -> void
-	{
-		POINT mousePoint;
-
-		if (GetCursorPos(&mousePoint) && ((eventPointer->x != mousePoint.x) || (eventPointer->y != mousePoint.y)))
-		{
-			eventPointer->x = mousePoint.x;
-			eventPointer->y = mousePoint.y;
-			buttonPointer->handleClick(*eventPointer);
-		}
-
-		if ((mousePoint.x == 0) && (mousePoint.y == 0))
-		{
-			eventPointer->cancel();
-		}
-	});
-	
-	eventPointer->broadcast();
-
-	return 0;
-};*/
-
-/*#ifdef WINDOWS_VISUAL_CPP
-#define _CRTDBG_MAP_ALLOC
-#include <crtdbg.h>
-#endif
-int main()
-{
-#ifdef WINDOWS_VISUAL_CPP
-	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-	_CrtSetReportMode(_CRT_WARN,_CRTDBG_MODE_DEBUG);
-#endif
 	Safe::SafeString<char>* stringPointer = ::new Safe::SafeString("abcdef");
 	Safe::SafeString<char> string = "abcdef";
 	Safe::SafeStringBuilder<char> stringBuilder = Safe::SafeStringBuilder<char>(string);
 	stringBuilder.append("abcdef");
-	cout << stringBuilder.getLength() << endl;
+	cout << stringBuilder.length() << endl;
 
 	return 0;
 };*/
@@ -567,7 +502,7 @@ public:
 class SafeObject final : public Safe::SafeContextBase
 {
 public:
-	inline virtual ~SafeObject() noexcept(false) = default;
+	inline virtual ~SafeObject() noexcept = default;
 };*/
 
 

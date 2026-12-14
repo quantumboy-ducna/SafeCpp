@@ -18,7 +18,6 @@
 /// </remarks>
 
 /** Inclusion(s) of C++ standard library header file(s).**/
-#include <cstring>
 #include <string>
 #include <string_view>
 
@@ -36,85 +35,202 @@ using namespace std;
 
 namespace Safe
 {
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::Builder() : SafeContextBase()
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString() : SafeContextBase()
 	{
 		this->composedData = basic_string<GenericTypeOfCharacter>();
 	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::Builder(const basic_string<GenericTypeOfCharacter>& primitiveString) : SafeContextBase()
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString(const GenericTypeOfCharacter* const characterPointer) : SafeContextBase()
 	{
-		this->composedData = basic_string<GenericTypeOfCharacter>(primitiveString);
-	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::Builder(const SafeString<GenericTypeOfCharacter>& string) : SafeContextBase()
-	{
-		this->composedData = basic_string<GenericTypeOfCharacter>(string.obtainPrimitiveString());
-	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::Builder(const Builder& other) : SafeContextBase(static_cast<const SafeContextBase&>(other))
-	{
-		this->composedData = basic_string<GenericTypeOfCharacter>(other.composedData);
-	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::Builder(basic_string<GenericTypeOfCharacter>&& primitiveString) : SafeContextBase()
-	{
-		this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(primitiveString);
-	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::Builder(Builder&& other) noexcept(false) : SafeContextBase(static_cast<SafeContextBase&&>(other))
-	{
-		this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(other.composedData);
-	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::~Builder() noexcept(false) = default;
-
-
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString() : SafeContextBase()
-	{
-		this->length = 0;
-		this->composedDataPointer = nullptr;
-	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString(const GenericTypeOfCharacter* const characterPointer)
-	{
-		this->length = basic_string_view<GenericTypeOfCharacter>(characterPointer).length();
-		this->composedDataPointer = new GenericTypeOfCharacter[this->length];
-		std::memcpy(this->composedDataPointer,characterPointer,this->length);
+		this->composedData = basic_string<GenericTypeOfCharacter>(characterPointer);
 	};
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString(const GenericTypeOfCharacter* const characterPointer,const size_t& length) : SafeContextBase()
 	{
-		this->length = length;
-		this->composedDataPointer = new GenericTypeOfCharacter[this->length];
-		std::memcpy(this->composedDataPointer,characterPointer,this->length);
+		this->composedData = basic_string<GenericTypeOfCharacter>(characterPointer,length);
 	};
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString(const basic_string<GenericTypeOfCharacter>& primitiveString) : SafeContextBase()
 	{
-		this->length = primitiveString.length();
-		this->composedDataPointer = new GenericTypeOfCharacter[this->length];
-		std::memcpy(this->composedDataPointer,primitiveString.data(),this->length);
+		this->composedData = basic_string<GenericTypeOfCharacter>(primitiveString);
 	};
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString(const SafeString<GenericTypeOfCharacter>& other) : SafeContextBase(static_cast<const SafeContextBase&>(other))
 	{
-		this->length = other.length;
-		this->composedDataPointer = other.composedDataPointer;
+		this->composedData = basic_string<GenericTypeOfCharacter>(other.composedData);
 	};
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString(basic_string<GenericTypeOfCharacter>&& primitiveString) : SafeContextBase()
 	{
-		this->length = primitiveString.length();
-		this->composedDataPointer = primitiveString.data();
+		this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(primitiveString);
 	};
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::SafeString(SafeString<GenericTypeOfCharacter>&& other) noexcept(false) : SafeContextBase(static_cast<SafeContextBase&&>(other))
 	{
-		this->length = other.length;
-		this->composedDataPointer = static_cast<GenericTypeOfCharacter*&&>(other.composedDataPointer);
-		other.length = 0;
-		other.composedDataPointer = nullptr;
+		this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(other.composedData);
 	};
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::~SafeString() noexcept(false)
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::~SafeString() noexcept = default;
+
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::SafeStringBuilder() : SafeContextBase()
 	{
-		delete[] this->composedDataPointer;
+		this->composedData = basic_string<GenericTypeOfCharacter>();
 	};
-
-
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::throwOutOfBoundException(const size_t& index) noexcept(false)
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::SafeStringBuilder(const basic_string<GenericTypeOfCharacter>& primitiveString) : SafeContextBase()
 	{
-		throw SafeContextException("Argument `index` is out of bound: `" + to_string(index) + "`!");
+		this->composedData = basic_string<GenericTypeOfCharacter>(primitiveString);
+	};
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::SafeStringBuilder(const SafeString<GenericTypeOfCharacter>& string) : SafeContextBase()
+	{
+		this->composedData = basic_string<GenericTypeOfCharacter>(string.obtainPrimitiveString());
+	};
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::SafeStringBuilder(const SafeStringBuilder<GenericTypeOfCharacter>& other) : SafeContextBase(static_cast<const SafeContextBase&>(other))
+	{
+		this->composedData = basic_string<GenericTypeOfCharacter>(other.composedData);
+	};
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::SafeStringBuilder(basic_string<GenericTypeOfCharacter>&& primitiveString) : SafeContextBase()
+	{
+		this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(primitiveString);
+	};
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::SafeStringBuilder(SafeStringBuilder<GenericTypeOfCharacter>&& other) noexcept(false) : SafeContextBase(static_cast<SafeContextBase&&>(other))
+	{
+		this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(other.composedData);
+	};
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::~SafeStringBuilder() noexcept = default;
+
+
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(const SafeString<GenericTypeOfCharacter>& other)
+	{
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		{
+			SafeContextBase::operator=(static_cast<const SafeString<GenericTypeOfCharacter>&>(other));
+			this->composedData = basic_string<GenericTypeOfCharacter>(other.composedData);
+		}
+
+		return *this;
 	};
 
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder& SafeString<GenericTypeOfCharacter>::Builder::operator=(const Builder& other)
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(SafeString<GenericTypeOfCharacter>&& other) noexcept
+	{
+		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		{
+			SafeContextBase::operator=(static_cast<SafeString<GenericTypeOfCharacter>&&>(other));
+			this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(other.composedData);
+		}
+
+		return *this;
+	};
+
+	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::operator==(const basic_string<GenericTypeOfCharacter>& data) const noexcept
+	{
+		return (this->composedData == data);
+	};
+
+	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::operator==(const basic_string_view<GenericTypeOfCharacter>& dataView) const noexcept
+	{
+		return (this->composedData == dataView);
+	};
+
+	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::operator==(const SafeString<GenericTypeOfCharacter>& other) const noexcept
+	{
+		return (this->composedData == other.composedData);
+	};
+
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::operator+(const SafeString<GenericTypeOfCharacter>& other)
+	{
+		return SafeString<GenericTypeOfCharacter>(this->composedData + other.composedData);
+	};
+
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::operator-(const SafeString<GenericTypeOfCharacter>& other)
+	{
+		const size_t position = (this->composedData).find(other.composedData);
+
+		if (position != basic_string<GenericTypeOfCharacter>::npos)
+		{
+			basic_string<GenericTypeOfCharacter> composedResult = basic_string<GenericTypeOfCharacter>(this->composedData);
+			composedResult.erase(position,(other.composedData).length());
+
+			return SafeString<GenericTypeOfCharacter>(static_cast<basic_string<GenericTypeOfCharacter>&&>(composedResult));
+		}
+		else
+		{
+			throw SafeContextException("Can't subtract the substring provided by argument `other` from the current instance of `SafeString` as the latter one doesn't contain the former one!");
+		}
+	};
+
+	template<typename GenericTypeOfCharacter> const GenericTypeOfCharacter SafeString<GenericTypeOfCharacter>::operator[](const size_t& index) const
+	{
+		return (this->composedData).at(index);
+	};
+
+	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::length() const noexcept
+	{
+		return (this->composedData).length();
+	};
+
+	template<typename GenericTypeOfCharacter> GenericTypeOfCharacter SafeString<GenericTypeOfCharacter>::at(const size_t& index) const
+	{
+		return this->operator[](index);
+	};
+
+	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::contains(const SafeString<GenericTypeOfCharacter>& other) const
+	{
+		return (basic_string_view<GenericTypeOfCharacter>(this->composedData).find(basic_string_view<GenericTypeOfCharacter>(other.composedData)) != basic_string<GenericTypeOfCharacter>::npos);
+	};
+
+	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::compareSubstring(const size_t& startingIndex,const size_t& length,const std::basic_string<GenericTypeOfCharacter>& data) const
+	{
+		return (basic_string_view<GenericTypeOfCharacter>(this->composedData).substr(startingIndex,length) == data);
+	};
+
+	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::compareSubstring(const size_t& startingIndex,const size_t& length,const std::basic_string_view<GenericTypeOfCharacter>& dataView) const
+	{
+		return (basic_string_view<GenericTypeOfCharacter>(this->composedData).substr(startingIndex,length) == dataView);
+	};
+
+	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::compareSubstring(const size_t& startingIndex,const size_t& length,const SafeString<GenericTypeOfCharacter>& other) const
+	{
+		return (basic_string_view<GenericTypeOfCharacter>(this->composedData).substr(startingIndex,length) == other);
+	};
+
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::substr(const size_t& startingIndex,const size_t& count) const
+	{
+		const size_t length = (this->composedData).length();
+
+		if ((startingIndex <= length) && (count <= (length - startingIndex)))
+		{
+			return SafeString<GenericTypeOfCharacter>((this->composedData).substr(startingIndex,count));
+		}
+		else
+		{
+			throw SafeContextException("Arguments `startingIndex`: " + to_string(startingIndex) + " and `count`: `" + to_string(count)  + "` are out of bound as the length of the current instance of `SafeString` is `" + to_string(this->length()) + "`!");
+		}
+	};
+
+	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::getFirstIndexOfCharacter(const GenericTypeOfCharacter character) const noexcept
+	{
+		return basic_string_view<GenericTypeOfCharacter>(this->composedData).find_first_of(character);
+	};
+
+	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::getLastIndexOfCharacter(const GenericTypeOfCharacter character) const noexcept
+	{
+		return basic_string_view<GenericTypeOfCharacter>(this->composedData).find_last_of(character);
+	};
+
+	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::findFirst(const SafeString<GenericTypeOfCharacter>& other) const noexcept
+	{
+		return basic_string_view<GenericTypeOfCharacter>(this->composedData).find(basic_string_view<GenericTypeOfCharacter>(other.composedData));
+	};
+
+	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::findLast(const SafeString<GenericTypeOfCharacter>& other) const noexcept
+	{
+		return basic_string_view<GenericTypeOfCharacter>(this->composedData).rfind(basic_string_view<GenericTypeOfCharacter>(other.composedData));
+	};
+
+	template<typename GenericTypeOfCharacter> basic_string<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::obtainPrimitiveString() const
+	{
+		return basic_string<GenericTypeOfCharacter>(this->composedData);
+	};
+
+	template<typename GenericTypeOfCharacter> basic_string_view<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::obtainPrimitiveStringView() const noexcept
+	{
+		return basic_string_view<GenericTypeOfCharacter>(this->composedData);
+	};
+
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>& SafeStringBuilder<GenericTypeOfCharacter>::operator=(const SafeStringBuilder<GenericTypeOfCharacter>& other)
 	{
 		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
@@ -125,7 +241,7 @@ namespace Safe
 		return *this;
 	};
 
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder& SafeString<GenericTypeOfCharacter>::Builder::operator=(Builder&& other) noexcept(false)
+	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>& SafeStringBuilder<GenericTypeOfCharacter>::operator=(SafeStringBuilder<GenericTypeOfCharacter>&& other) noexcept
 	{
 		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
@@ -136,261 +252,143 @@ namespace Safe
 		return *this;
 	};
 
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::Builder::operator==(const Builder& other) const noexcept
+	template<typename GenericTypeOfCharacter> bool SafeStringBuilder<GenericTypeOfCharacter>::operator==(const SafeStringBuilder<GenericTypeOfCharacter>& other) const noexcept
 	{
 		return (this->composedData == other.composedData);
 	};
 
-	template<typename GenericTypeOfCharacter> GenericTypeOfCharacter& SafeString<GenericTypeOfCharacter>::Builder::operator[](const size_t& index)
+	template<typename GenericTypeOfCharacter> GenericTypeOfCharacter& SafeStringBuilder<GenericTypeOfCharacter>::operator[](const size_t& index)
 	{
-		if (index < (this->composedData).length())
-		{
-			return (this->composedData).operator[](index);
-		}
-		else
-		{
-			SafeString<GenericTypeOfCharacter>::throwOutOfBoundException(index);
-		}
+		return (this->composedData).at(index);
 	};
 
-	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::Builder::getLength() const noexcept
+	template<typename GenericTypeOfCharacter> size_t SafeStringBuilder<GenericTypeOfCharacter>::length() const noexcept
 	{
 		return (this->composedData).length();
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::append(const GenericTypeOfCharacter* const primitiveDataPointer)
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::append(const GenericTypeOfCharacter* const primitiveDataPointer)
 	{
-		(this->composedData).append(primitiveDataPointer);
+		if (primitiveDataPointer != nullptr)
+		{
+			(this->composedData).append(primitiveDataPointer);
+		}
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::append(const basic_string<GenericTypeOfCharacter>& primitiveData)
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::append(const basic_string<GenericTypeOfCharacter>& primitiveData)
 	{
 		(this->composedData).append(primitiveData);
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::append(const GenericTypeOfCharacter character)
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::append(const GenericTypeOfCharacter character)
 	{
 		(this->composedData).push_back(character);
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::insert(const size_t& index,const basic_string<GenericTypeOfCharacter>& data)
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::insert(const size_t& index,const basic_string<GenericTypeOfCharacter>& data)
 	{
 		(this->composedData).insert(index,data);
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::insert(const size_t& index,const GenericTypeOfCharacter character)
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::insert(const size_t& index,const GenericTypeOfCharacter character)
 	{
-		(this->composedData).insert((this->composedData).begin() + index,character);
+		(this->composedData).insert(index,1,character);
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::insert(const std::size_t& index,const GenericTypeOfCharacter* const dataPointer)
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::insert(const std::size_t& index,const GenericTypeOfCharacter* const primitiveDataPointer)
 	{
-		(this->composedData).insert(index,dataPointer);
-	};
-
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::remove(const size_t& index,const size_t& count)
-	{
-		(this->composedData).erase(index,count);
-	};
-
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::remove(const GenericTypeOfCharacter* const dataPointer)
-	{
-		(this->composedData).erase((this->composedData).find(dataPointer),basic_string_view<GenericTypeOfCharacter>(dataPointer).length());
-	};
-
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::remove(const basic_string<GenericTypeOfCharacter>& data)
-	{
-		(this->composedData).erase((this->composedData).find(data),data.length());
-	};
-
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::remove(const SafeString<GenericTypeOfCharacter>& data)
-	{
-		(this->composedData).erase((this->composedData).find(*(data.composedDataPointer)),data.getLength());
-	};
-
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::replace(const size_t& position,const size_t& count,const basic_string<GenericTypeOfCharacter>& data)
-	{
-		if ((position + count) <= (this->composedData).length())
+		if (primitiveDataPointer != nullptr)
 		{
-			(this->composedData).replace(position,count,data);
+			(this->composedData).insert(index,primitiveDataPointer);
+		}
+	};
+
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::remove(const size_t& index,const size_t& count)
+	{
+		const std::size_t length = (this->composedData).length();
+
+		if ((index > length) || (count > (length - index)))
+		{
+			throw SafeContextException("Arguments `index`: " + to_string(index) + " and `count`: `" + to_string(count) + "` are out of bound as the length of the current instance of `SafeStringBuilder` is `" + to_string(length) + "`!");
 		}
 		else
 		{
-			throw SafeContextException("Arguments `position`: " + to_string(position) + " and `count`: `" + to_string(count) + "` are out of bound as the length of the current instance of `SafeStringView` is `" + to_string((this->composedData).length()) + "`!");
+			(this->composedData).erase(index,count);
 		}
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::clear() noexcept
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::remove(const GenericTypeOfCharacter* const primitiveDataPointer)
+	{
+		if (primitiveDataPointer != nullptr)
+		{
+			const size_t position = (this->composedData).find(primitiveDataPointer);
+
+			if (position == basic_string<GenericTypeOfCharacter>::npos)
+			{
+				throw SafeContextException("Argument `primitiveDataPointer` doesn't contain the substring founded in the current instance of `SafeStringBuilder`!");
+			}
+			else
+			{
+				(this->composedData).erase(position,basic_string_view<GenericTypeOfCharacter>(primitiveDataPointer).length());
+			}
+		}
+	};
+
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::remove(const basic_string<GenericTypeOfCharacter>& primitiveData)
+	{
+		const size_t position = (this->composedData).find(primitiveData);
+
+		if (position == basic_string<GenericTypeOfCharacter>::npos)
+		{
+			throw SafeContextException("Argument `primitiveData` doesn't contain the substring founded in the current instance of `SafeStringBuilder`!");
+		}
+		else
+		{
+			(this->composedData).erase(position,primitiveData.length());
+		}
+	};
+
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::remove(const SafeString<GenericTypeOfCharacter>& data)
+	{
+		const size_t position = (this->composedData).find(data.obtainPrimitiveStringView());
+
+		if (position == basic_string<GenericTypeOfCharacter>::npos)
+		{
+			throw SafeContextException("Argument `data` doesn't contain the substring founded in the current instance of `SafeStringBuilder`!");
+		}
+		else
+		{
+			(this->composedData).erase(position,data.length());
+		}
+	};
+
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::replace(const size_t& index,const size_t& count,const basic_string<GenericTypeOfCharacter>& primitiveData)
+	{
+		const size_t length = (this->composedData).length();
+
+		if ((index <= length) && (count <= (length - index)))
+		{
+			(this->composedData).replace(index,count,primitiveData);
+		}
+		else
+		{
+			throw SafeContextException("Arguments `index`: " + to_string(index) + " and `count`: `" + to_string(count) + "` are out of bound as the length of the current instance of `SafeStringBuilder` is `" + to_string(length) + "`!");
+		}
+	};
+
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::clear() noexcept
 	{
 		(this->composedData).clear();
 	};
 
-	template<typename GenericTypeOfCharacter> void SafeString<GenericTypeOfCharacter>::Builder::reserve(const size_t& cardinality)
+	template<typename GenericTypeOfCharacter> void SafeStringBuilder<GenericTypeOfCharacter>::reserve(const size_t& cardinality)
 	{
 		(this->composedData).reserve(cardinality);
 	};
 
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::Builder::toString() noexcept
+	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>::toString() noexcept
 	{
-		return *(::new SafeString(static_cast<basic_string<GenericTypeOfCharacter>&&>(this->composedData)));
-	};
-
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(const SafeString<GenericTypeOfCharacter>& other)
-	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
-		{
-			SafeContextBase::operator=(static_cast<const SafeString<GenericTypeOfCharacter>&>(other));
-			this->length = other.length;
-			this->composedDataPointer = other.composedDataPointer;
-		}
-
-		return *this;
-	};
-
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(SafeString<GenericTypeOfCharacter>&& other) noexcept(false)
-	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
-		{
-			SafeContextBase::operator=(static_cast<SafeString<GenericTypeOfCharacter>&&>(other));
-			this->length = static_cast<size_t&&>(other.length);
-			this->composedDataPointer = static_cast<GenericTypeOfCharacter*&&>(other.composedDataPointer);
-			other.length = 0;
-			other.composedDataPointer = nullptr;
-		}
-
-		return *this;
-	};
-
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::operator==(const basic_string<GenericTypeOfCharacter>& data) const noexcept
-	{
-		return (basic_string_view(this->composedDataPointer,this->length) == data);
-	};
-
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::operator==(const basic_string_view<GenericTypeOfCharacter>& dataView) const noexcept
-	{
-		return (basic_string_view(this->composedDataPointer,this->length) == dataView);
-	};
-
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::operator==(const SafeString<GenericTypeOfCharacter>& other) const noexcept
-	{
-		return (basic_string_view(this->composedDataPointer,this->length) == basic_string_view(other.composedDataPointer,other.length));
-	};
-
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator+(const SafeString<GenericTypeOfCharacter>& other)
-	{
-		SafeString<GenericTypeOfCharacter>* resultPointer = ::new SafeString<GenericTypeOfCharacter>();
-		resultPointer->composedDataPointer = new GenericTypeOfCharacter[this->length + other.length];
-
-		if ((this->composedDataPointer != nullptr) && (this->length > 0))
-		{
-			std::memcpy(resultPointer->composedDataPointer,this->composedDataPointer,this->length);
-		}
-
-		if ((other.composedDataPointer != nullptr) && (other.length > 0))
-		{
-			std::memcpy(resultPointer->composedDataPointer + this->length,other.composedDataPointer,other.length);
-		}
-
-		return *resultPointer;
-	};
-
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator-(const SafeString<GenericTypeOfCharacter>& other)
-	{
-		if (this->contains(other) == true)
-		{
-			basic_string<GenericTypeOfCharacter> composedResult = basic_string<GenericTypeOfCharacter>(this->composedDataPointer);
-			composedResult.erase(composedResult.find(basic_string_view<GenericTypeOfCharacter>(other.composedDataPointer,other.length)),other.length);
-
-			return *(::new SafeString(composedResult));
-		}
-		else
-		{
-			throw SafeContextException("Can't subtract the substring provided by argument `other` from the current instance of `SafeString` as the latter one doesn't contain the former one!");
-		}
-	};
-
-	template<typename GenericTypeOfCharacter> const GenericTypeOfCharacter SafeString<GenericTypeOfCharacter>::operator[](const size_t& index) const
-	{
-		if ((this-> composedDataPointer != nullptr) && (index < this->length))
-		{
-			return (this->composedDataPointer)[index];
-		}
-		else
-		{
-			SafeString<GenericTypeOfCharacter>::throwOutOfBoundException(index);
-		}
-	};
-
-	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::getLength() const noexcept
-	{
-		return this->length;
-	};
-
-	template<typename GenericTypeOfCharacter> GenericTypeOfCharacter SafeString<GenericTypeOfCharacter>::at(const size_t& index) const
-	{
-		return this->operator[](index);
-	};
-
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::contains(const SafeString<GenericTypeOfCharacter>& other) const
-	{
-		return (basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).find(basic_string_view<GenericTypeOfCharacter>(other.composedDataPointer,other.length)) != basic_string<GenericTypeOfCharacter>::npos);
-	};
-
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::compareSubstring(const size_t& startingIndex,const size_t& length,const std::basic_string<GenericTypeOfCharacter>& data) const
-	{
-		return (basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).substr(startingIndex,length) == data);
-	};
-
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::compareSubstring(const size_t& startingIndex,const size_t& length,const std::basic_string_view<GenericTypeOfCharacter>& dataView) const
-	{
-		return (basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).substr(startingIndex,length) == dataView);
-	};
-
-	template<typename GenericTypeOfCharacter> bool SafeString<GenericTypeOfCharacter>::compareSubstring(const size_t& startingIndex,const size_t& length,const SafeString<GenericTypeOfCharacter>& other) const
-	{
-		return (basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).substr(startingIndex,length) == other);
-	};
-
-	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::substr(const size_t& startingIndex,const size_t& count) const
-	{
-		if ((startingIndex + count) <= this->length)
-		{
-			return *(::new SafeString(basic_string(this->composedDataPointer,this->length).substr(startingIndex,count)));
-		}
-		else
-		{
-			throw SafeContextException("Arguments `startingIndex`: " + to_string(startingIndex) + " and `count`: `" + to_string(count)  + "` are out of bound as the length of the current instance of `SafeString` is `" + to_string(this->length) + "`!");
-		}
-	};
-
-	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::getFirstIndexOfCharacter(const GenericTypeOfCharacter character) const noexcept
-	{
-		return basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).find_first_of(character);
-	};
-
-	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::getLastIndexOfCharacter(const GenericTypeOfCharacter character) const noexcept
-	{
-		return basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).find_last_of(character);
-	};
-
-	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::findFirst(const SafeString<GenericTypeOfCharacter>& other) const noexcept
-	{
-		return basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).find(basic_string_view<GenericTypeOfCharacter>(other.composedDataPointer,other.length));
-	};
-
-	template<typename GenericTypeOfCharacter> size_t SafeString<GenericTypeOfCharacter>::findLast(const SafeString<GenericTypeOfCharacter>& other) const noexcept
-	{
-		return basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length).rfind(basic_string_view<GenericTypeOfCharacter>(other.composedDataPointer,other.length));
-	};
-
-	template<typename GenericTypeOfCharacter> basic_string<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::obtainPrimitiveString() const
-	{
-		return basic_string<GenericTypeOfCharacter>(this->composedDataPointer,this->length);
-	};
-
-	template<typename GenericTypeOfCharacter> basic_string_view<GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>::obtainPrimitiveStringView() const noexcept
-	{
-		return basic_string_view<GenericTypeOfCharacter>(this->composedDataPointer,this->length);
+		return SafeString<GenericTypeOfCharacter>(static_cast<basic_string<GenericTypeOfCharacter>&&>(this->composedData));
 	};
 
 	template class CPP_SAFE_LIBRARY_TRADE SafeString<char>;
@@ -400,4 +398,11 @@ namespace Safe
 	template class CPP_SAFE_LIBRARY_TRADE SafeString<char8_t>;
 	template class CPP_SAFE_LIBRARY_TRADE SafeString<char16_t>;
 	template class CPP_SAFE_LIBRARY_TRADE SafeString<char32_t>;
+	template class CPP_SAFE_LIBRARY_TRADE SafeStringBuilder<char>;
+	template class CPP_SAFE_LIBRARY_TRADE SafeStringBuilder<signed char>;
+	template class CPP_SAFE_LIBRARY_TRADE SafeStringBuilder<unsigned char>;
+	template class CPP_SAFE_LIBRARY_TRADE SafeStringBuilder<wchar_t>;
+	template class CPP_SAFE_LIBRARY_TRADE SafeStringBuilder<char8_t>;
+	template class CPP_SAFE_LIBRARY_TRADE SafeStringBuilder<char16_t>;
+	template class CPP_SAFE_LIBRARY_TRADE SafeStringBuilder<char32_t>;
 };
