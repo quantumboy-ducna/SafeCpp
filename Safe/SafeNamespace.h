@@ -23,14 +23,14 @@
 /** Main code.**/
 
 #if defined(_WIN32) || defined(_WIN64)
-#define WINDOWS
+#define OPERATING_SYSTEM_VARIANT_WINDOWS
 #elif defined(__APPLE__) || defined(__linux__) || defined(__unix__)
-#define UNIX
+#define OPERATING_SYSTEM_VARIANT_UNIX
 #else
-#define OTHER_OS
+#define OPERATING_SYSTEM_VARIANT_OTHER
 #endif
 
-#ifdef WINDOWS
+#ifdef OPERATING_SYSTEM_VARIANT_WINDOWS
 #ifdef CPP_SAFE_DYNAMICALLY_LINKED_LIBRARY_EXPORT
 #define CPP_SAFE_LIBRARY_TRADE __declspec(dllexport)
 #else

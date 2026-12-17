@@ -32,7 +32,7 @@
 
 /** Main code.**/
 
-#if defined(WINDOWS) && defined(_MSC_VER)
+#if defined(OPERATING_SYSTEM_VARIANT_WINDOWS) && defined(_MSC_VER)
 #pragma unmanaged
 #define WINDOWS_VISUAL_CPP
 #endif

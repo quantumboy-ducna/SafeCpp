@@ -859,7 +859,7 @@ namespace Safe
 		return *this;
 	};
 
-	bool SafeContextHeapBase::operator==(const SafeContextBase& other) const noexcept
+	bool SafeContextHeapBase::operator==(const SafeContextHeapBase& other) const noexcept
 	{
 		return (SafeContextBase::checkReferenceQuality(*this,other) == true);
 	};

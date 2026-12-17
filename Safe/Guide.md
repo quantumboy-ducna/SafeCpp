@@ -1,53 +1,50 @@
 ## Guide
 
 ### Introduction
-**Safe** is a library that implements a safe context for C++. It is an effort to provide traits for types that reduce memory leaks, double deletions and other memory errors.
+**SafeCpp** is a library that implements a strictly safe context for C++. It is an effort to provide mechanisms for a derivation of types that prevent memory leaks, double deletions and other memory errors.
 
 
 ### Quick Start
 
 - Requirements: C\+\+20 or later and a compatible C++ compiler platform.
 - Choose the library type to link to your project(s).
-	- If using the dynamic library version of `Safe` on Windows, only define the macro `CPP_SAFE_DYNAMICALLY_LINKED_LIBRARY_IMPORT` in consumer projects.
-	- If using the static library version of `Safe` on Windows, only define the macro `CPP_SAFE_STATICALLY_LINKED_LIBRARY_IMPORT` in consumer projects.
+	- If using the dynamic library version of `SafeCpp` on Windows, only define the macro `CPP_SAFE_DYNAMICALLY_LINKED_LIBRARY_IMPORT` in consumer project(s).
+	- If using the static library version of `SafeCpp` on Windows, only define the macro `CPP_SAFE_STATICALLY_LINKED_LIBRARY_IMPORT` in consumer project(s).
 - Select the correct runtime library version for your project(s).
-	- If using the dynamic library version of `Safe` on Windows, select `/MDd` for Debug mode or `/MD` for Release mode.
-	- If using the static library version of `Safe` on Windows, select `/MTd` for Debug mode or `/MT` for Release mode.
+	- If using the dynamic library version of `SafeCpp` on Windows, select `/MDd` for Debug mode or `/MD` for Release mode.
+	- If using the static library version of `SafeCpp` on Windows, select `/MTd` for Debug mode or `/MT` for Release mode.
 
 > [!NOTE]
-Static linking can have issues with cross-boundary. Dynamic linking should be used when it's intended to cross boundaries.
+Static linking can have issues with cross-boundary. Dynamic linking should be used when it's intended to cross library boundaries.
 	
 ### Basic Usage
 
-It's straightforward to use the `Safe` library. Below are short examples that demonstrate the common APIs. These examples use a class called `Example` that inherits from `Safe::SafeContextBase`.
+It's straightforward to use the `SafeCpp` library. Below are short examples that demonstrate the common APIs. These examples use a class called `Example` that inherits from `Safe::SafeContextBase`.
 
 ```c++
-#include <cstdlib>
-#include <utility>
-
-class Example : public Safe::SafeContextBase //or `class Example safe`
+class Example : public Safe::SafeContextBase
 {
 private:
 	size_t id;
 
 public:
-	Example()
+	Example() : Safe::SafeContextBase()
 	{
 		this->id = 0;
 	};
-	Example(const size_t& id)
+	Example(const size_t& id) : Safe::SafeContextBase()
 	{
 		this->id = id;
 	};
-	Example(const Example& other) noexcept
+	Example(const Example& other) noexcept : Safe::SafeContextBase(static_cast<const Safe::SafeContextBase&>(other))
 	{
 		this->id = other.id;
 	};
-	Example(Example&& other) noexcept
+	Example(Example&& other) noexcept : Safe::SafeContextBase(static_cast<Safe::SafeContextBase&&>(other))
 	{
-		this->id = std::move(other.id);
+		this->id = move(other.id);
 	};
-	~Example() override = default;
+	virtual ~Example() noexcept override = default;
 
 
 	Example& operator=(const Example& other) noexcept
@@ -59,17 +56,14 @@ public:
 
 	Example& operator=(Example&& other) noexcept
 	{
-		this->id = std::move(other.id);
+		this->id = move(other.id);
 
 		return *this;
 	};
 
-	static Example& getRandomReference()
+	bool operator==(const Example& other) const noexcept
 	{
-		int randomNumber = rand() % 100;
-		Example* localInstancePointer = ::new Example(randomNumber);
-
-		return *localInstancePointer;
+		return (this->id == other.id);
 	};
 
 	size_t getID() const noexcept
@@ -84,7 +78,15 @@ public:
 
 	void setID(size_t&& id) noexcept
 	{
-		this->id = std::move(id);
+		this->id = move(id);
+	};
+
+	static Example& getRandomReference()
+	{
+		int randomNumber = rand() % 100;
+		Example* localInstancePointer = ::new Example(randomNumber);
+
+		return *localInstancePointer;
 	};
 };
 ```
@@ -233,16 +235,17 @@ int main()
 ### Notice
 
 - Although the project is referred as "runtime library", it can catch several memory errors at compile-time using its own special mechanisms and behaviors.
-- There are several limitations of `Safe` that originate from language constraints of C++. These limitations are considered "unsafe" in a similar sense to unsafe contexts in languages like C# or Rust.
+- There are several limitations of `SafeCpp` that originate from language constraints of C++. These limitations are considered "unsafe" in a similar sense to unsafe contexts in languages like C# or Rust.
 - The first one is, if a type that inherits from `SafeContextBase` and also manages resource types that don't inherit `SafeContextBase`, then those resources are deemed "unmanaged" and must be managed manually (that is, in the type's destructor), just like in C#'s destructors and its `IDisposable` interface.
-- Lots of unsafe C++ code elements such as pointer arithmetic, `reintepret_cast`, `const_cast`, `std::addressof` are considered unsafe under `Safe`.
+- Lots of unsafe C++ code elements such as pointer arithmetic, `reintepret_cast`, `const_cast`, `std::addressof` are considered unsafe under `SafeCpp`.
 - Trying to operate in multi-threaded schemes without first enabling multi-threaded mode by `enableMultithreadedMode()` is an undefined behavior.
 - If a polymorphic instance of `SafeContextBase` is allocated on memory stack, unlike the default allocation on memory heap, it shouldn't be used with reference(s) and pointer(s) as the reference(s) and the pointer(s) can potentially exist longer than the instance, and this leads to undefined behaviors. Pointer(s) and especially reference(s) in C++ behave as alias and it doesn't have any mechanism to stop them from referencing deallocated instances on memory stack. Always use reference(s) and pointer(s) with instance(s) allocated on heap-based memory, and use instance(s) allocated on stack-based memory as value type(s).
 - If a polymorphic instance of `SafeContextBase` is allocated on memory heap and the respective destructor is manually invoked on it, its memory must also be deallocated manually with `::operator delete()` or else the memory will leak. Trying to invoke destructor(s) twice consecutively on instance(s) allocated on memory stack will throw exception(s) and terminate the program (i.e panic).
-- `Safe::SafeContextBase::recycle` can be used to recycle and repurpose safe instance(s) on memory stack. However, if any instance is out-of-scope, it won't be tracked by `Safe` and thus, trying to repurpose it will either create a new instance or throw exception(s) and terminate the program (i.e panic).
-- The `Safe` library has several special effects that can only be founded if developed with the Visual C++ compiler, especially the compile-time behaviors. One notable effect is `::delete`. Despite being the same codebase, using `::delete` to manually deallocate stack or heap memory with Visual C++ would result in a fatal compilation error, but this doesn't hold for GCC & Clang as they allow `::delete` to access heap memory. However, the behaviors are still solid as double deletion, double destruction always lead to program termination & panic.
-- There are several issues with the deallocation statements inside `Safe`. One is that `::delete` can create dangling pointers in GCC and Clang by early deallocation. Secondly, declaring custom `operator delete()` as public in derivative classes/structures is unsafe because it allows early deallocation with `delete`. Overall, all deallocation statements involving `delete`, `::delete`, `operator delete()` and `::operator delete()` are partially unsafe.
-- Using safe types as the template arguments of `std` generic types is not always correct because `std` types manage memory differently from `Safe`. For instance, `std::vector<SafeContextBase>` can create dangling reference(s) if its internal buffer is reallocated.
+- `Safe::SafeContextBase::recycle` can be used to recycle and repurpose safe instance(s) on memory stack. However, if any instance is out-of-scope, it won't be tracked by `SafeCpp` and thus, trying to repurpose it will either create a new instance or throw exception(s) and terminate the program (i.e panic).
+- The `SafeCpp` library has several special effects that can only be founded if developed with the Visual C++ compiler, especially the compile-time behaviors. One notable effect is `::delete`. Despite being the same codebase, using `::delete` to manually deallocate stack or heap memory with Visual C++ would result in a fatal compilation error, but this doesn't hold for GCC & Clang as they allow `::delete` to access heap memory. However, the behaviors are still solid as double deletion, double destruction always lead to program termination & panic.
+- There are several issues with the deallocation statements inside `SafeCpp` and its namespace `Safe`. One is that `::delete` can create dangling pointers in GCC and Clang by early deallocation. Secondly, declaring custom `operator delete()` as public in derivative classes/structures is unsafe because it allows early deallocation with `delete`. Overall, all deallocation statements involving `delete`, `::delete`, `operator delete()` and `::operator delete()` are partially unsafe. It is because of the requirement for `SafeContextBase` to allocate its polymorphic instance(s) on memory stack. In order to ensure safety completely, the type(s) must be allocated only on memory heap and inherit `SafeContextHeapBase`. Thus, any stack allocation will lead to program termination.
+- Using safe types as the template arguments of `std` generic types is not always correct because `std` types manage memory differently from `SafeCpp`. For instance, `std::vector<SafeContextBase>` can create dangling reference(s) if its internal buffer is reallocated.
+- Any derivative of `SafeContextHeapBase` is incompatible with `SafeVector` since `SafeVector` must utilize stack allocation. Use `SafeContextHeapBase` with `SafeMemoryChunk` instead.
 
 ```c++
 Example* chunkPointer = static_cast<Example*>(::operator new(sizeof(Example) * cardinality));

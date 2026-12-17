@@ -467,6 +467,7 @@ namespace Safe
 		/// <returns>SafeContextHeapBase&amp;</returns>
 		SafeContextHeapBase& operator=(SafeContextHeapBase&& other) noexcept;
 
+	public:
 		/// <summary>
 		///		dynamic
 		///		noexcept
@@ -474,6 +475,6 @@ namespace Safe
 		/// </summary>
 		/// <param name="other"></param>
 		/// <returns>bool</returns>
-		bool operator==(const SafeContextBase& other) const noexcept;
+		bool operator==(const SafeContextHeapBase& other) const noexcept;
 	};
 };
