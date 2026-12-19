@@ -65,7 +65,7 @@ namespace Safe
 
 	SafeEvent& SafeEvent::operator=(const SafeEvent& other)
 	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
 			this->cancellation = false;
@@ -77,7 +77,7 @@ namespace Safe
 
 	SafeEvent& SafeEvent::operator=(SafeEvent&& other) noexcept(false)
 	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
 			this->cancellation = move(other.cancellation);

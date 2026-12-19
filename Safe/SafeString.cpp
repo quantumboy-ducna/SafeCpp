@@ -97,7 +97,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(const SafeString<GenericTypeOfCharacter>& other)
 	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<const SafeString<GenericTypeOfCharacter>&>(other));
 			this->composedData = basic_string<GenericTypeOfCharacter>(other.composedData);
@@ -108,7 +108,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeString<GenericTypeOfCharacter>& SafeString<GenericTypeOfCharacter>::operator=(SafeString<GenericTypeOfCharacter>&& other) noexcept
 	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<SafeString<GenericTypeOfCharacter>&&>(other));
 			this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(other.composedData);
@@ -240,7 +240,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>& SafeStringBuilder<GenericTypeOfCharacter>::operator=(const SafeStringBuilder<GenericTypeOfCharacter>& other)
 	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
 			this->composedData = basic_string<GenericTypeOfCharacter>(other.composedData);
@@ -251,7 +251,7 @@ namespace Safe
 
 	template<typename GenericTypeOfCharacter> SafeStringBuilder<GenericTypeOfCharacter>& SafeStringBuilder<GenericTypeOfCharacter>::operator=(SafeStringBuilder<GenericTypeOfCharacter>&& other) noexcept
 	{
-		if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+		if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 		{
 			SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
 			this->composedData = static_cast<basic_string<GenericTypeOfCharacter>&&>(other.composedData);

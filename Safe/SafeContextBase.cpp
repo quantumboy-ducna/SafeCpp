@@ -795,7 +795,7 @@ namespace Safe
 		SafeContextBase::MemoryManager::Multithreading = true;
 	};
 
-	bool SafeContextBase::checkReferenceQuality(const SafeContextBase& first,const SafeContextBase& second) noexcept
+	bool SafeContextBase::checkReferenceEquality(const SafeContextBase& first,const SafeContextBase& second) noexcept
 	{
 		return (&first == &second);
 	};
@@ -823,6 +823,11 @@ namespace Safe
 	size_t SafeContextBase::getHashCode() const noexcept
 	{
 		return typeid(*this).hash_code();
+	};
+
+	bool SafeContextBase::checkSafety() const noexcept
+	{
+		return true;
 	};
 
 	void* SafeContextHeapBase::operator new(std::size_t memorySize)
@@ -861,6 +866,11 @@ namespace Safe
 
 	bool SafeContextHeapBase::operator==(const SafeContextHeapBase& other) const noexcept
 	{
-		return (SafeContextBase::checkReferenceQuality(*this,other) == true);
+		return (SafeContextBase::checkReferenceEquality(*this,other) == true);
+	};
+
+	bool SafeContextHeapBase::checkSafetyOnMemoryHeap() const noexcept
+	{
+		return true;
 	};
 };

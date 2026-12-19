@@ -294,7 +294,7 @@ namespace Safe
 		/// <param name="first"></param>
 		/// <param name="second"></param>
 		/// <returns>bool</returns>
-		static bool checkReferenceQuality(const SafeContextBase& first,const SafeContextBase& second) noexcept;
+		static bool checkReferenceEquality(const SafeContextBase& first,const SafeContextBase& second) noexcept;
 
 		/// <summary>
 		///		static
@@ -382,6 +382,13 @@ namespace Safe
 		/// </summary>
 		/// <returns>size_t</returns>
 		std::size_t getHashCode() const noexcept;
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		/// </summary>
+		/// <returns>bool</returns>
+		bool checkSafety() const noexcept;
 	};
 
 	/// <summary>
@@ -411,7 +418,7 @@ namespace Safe
 		/// <summary>
 		///		Destructor of `SafeContextHeapBase`.
 		/// </summary>
-		virtual ~SafeContextHeapBase() noexcept;
+		virtual ~SafeContextHeapBase() noexcept override;
 
 		/// <summary>
 		///		static
@@ -476,5 +483,12 @@ namespace Safe
 		/// <param name="other"></param>
 		/// <returns>bool</returns>
 		bool operator==(const SafeContextHeapBase& other) const noexcept;
+
+		/// <summary>
+		///		dynamic
+		///		noexcept
+		/// </summary>
+		/// <returns>bool</returns>
+		bool checkSafetyOnMemoryHeap() const noexcept;
 	};
 };

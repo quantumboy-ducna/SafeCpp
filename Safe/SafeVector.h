@@ -145,7 +145,7 @@ namespace Safe
 		/// <returns>SafeVector&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
 		inline SafeVector<GenericTypeOfSafeContextDerivative>& operator=(const SafeVector<GenericTypeOfSafeContextDerivative>& other)
 		{
-			if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+			if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 			{
 				SafeContextBase::operator=(static_cast<const SafeContextBase&>(other));
 				this->composedData = std::vector<GenericTypeOfSafeContextDerivative>(other.composedData);
@@ -164,7 +164,7 @@ namespace Safe
 		/// <returns>SafeVector&lt;GenericTypeOfSafeContextDerivative&gt;&amp;</returns>
 		inline SafeVector<GenericTypeOfSafeContextDerivative>& operator=(SafeVector<GenericTypeOfSafeContextDerivative>&& other) noexcept
 		{
-			if (SafeContextBase::checkReferenceQuality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
+			if (SafeContextBase::checkReferenceEquality(static_cast<const SafeContextBase&>(*this),static_cast<const SafeContextBase&>(other)) == false)
 			{
 				SafeContextBase::operator=(static_cast<SafeContextBase&&>(other));
 				this->composedData = static_cast<std::vector<GenericTypeOfSafeContextDerivative>&&>(other.composedData);
